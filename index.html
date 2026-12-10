@@ -717,4 +717,83 @@ for(let n of ['show','v51Day','moduleView','budgetView','debts','debtDetail','fi
 })();
 </script>
 
+<style>
+.hdate{display:flex;gap:8px;justify-content:center;align-items:center;margin:2px 0 6px;flex-wrap:wrap}
+.hdate input[type=date]{width:auto;min-width:150px;background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:12px;padding:8px 10px;text-align:center;font-weight:700;color-scheme:dark}
+.hdate button{background:#ffffff1f;color:#fff;border:1px solid #ffffff40;border-radius:12px;padding:8px 14px;font-size:15px}
+.mt summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--pri,#153d32)}
+.mt .row{margin:0}.mt textarea{width:100%;min-height:60px}
+.ovbox{border-left:4px solid #b88632}
+.feel{display:flex;gap:6px}.feel label{flex:1}.feel input{display:none}.feel span{display:block;text-align:center;padding:9px 0;border:1px solid var(--line);border-radius:12px;background:#fff}.feel input:checked+span{background:#153d32;color:#fff;border-color:#153d32}
+html[data-theme=dark] .feel span{background:#20342b;color:#e5eee8}
+.an small.m{color:var(--mut)}
+</style>
+<script>
+(()=>{
+const toast=t=>{let d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2200)},T=i=>base.concat(s.extra)[i],tm=h=>{let [a,b]=String(h||'0:0').split(':');return (+a||0)*60+(+b||0)},hm=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0'),
+fd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}):'',
+PR=['Basse','Normale','Haute'],FEEL=[['1','😞'],['2','😕'],['3','😐'],['4','🙂'],['5','😀']];
+
+/* ===== 3. familles enrichies (ajout sans toucher à l'existant) ===== */
+const DEP=['Loyer et charges','Eau et électricité','Internet et téléphone','Courses alimentaires','Restauration','Déjeuner des enfants','Goûter et cantine','Scolarité et inscriptions','Fournitures scolaires','Transport scolaire','Carburant','Entretien véhicule','Transport en commun','Pharmacie','Consultations médicales','Assurances','Habillement','Beauté et soins','Ménage et entretien maison','Électroménager et mobilier','Aide à la famille','Dons et aumônes','Cérémonies et événements','Cadeaux','Abonnements','Voyages','Frais bancaires','Épargne','Investissement','Employés de maison','Formation'],
+REV=['Primes','Activité indépendante','Commerce','Remboursements','Aides familiales','Cadeaux reçus','Ventes','Intérêts'];
+{let i0=window.initMoney;window.initMoney=function(){let r=i0.apply(this,arguments);if(s&&s.categories&&!s.catsV81){for(let [t,L] of [['Dépense',DEP],['Revenu',REV]]){let c=s.categories[t]=s.categories[t]||[],ix=c.indexOf('Autres'),add=L.filter(x=>!c.some(y=>y.toLowerCase()===x.toLowerCase()));if(ix>=0)c.splice(ix,0,...add);else c.push(...add)}s.catsV81=1}return r}}
+
+/* ===== 4. chevauchements ===== */
+const ovl=(d,h,m,skip)=>{let a=tm(h),b=a+m;return all().filter(x=>x.t[0]===d&&x.i!==skip&&tm(x.t[1])<b&&a<tm(x.t[1])+duration(x.t)).sort((x,y)=>tm(x.t[1])-tm(y.t[1]))},
+freeAfter=(d,m,from,skip)=>{let st=from;for(let k=0;k<60;k++){let c=ovl(d,hm(st),m,skip);if(!c.length)return st+m<=1440?hm(st):null;st=Math.max(...c.map(x=>tm(x.t[1])+duration(x.t)))}return null},
+ovCheck=(ds,h,m,skip)=>ds.map(d=>({d,conf:ovl(d,h,m,skip)})).filter(x=>x.conf.length);
+window.ovDialog=function(L,c){window.__ov=c;let f=L[0],end=hm(Math.min(1439,tm(c.h)+c.dur));c.free=freeAfter(f.d,c.dur,tm(c.h),c.skip);
+dsheet('⚠ Chevauchement',`<p><b>${esc(c.title||'Cette action')}</b> (${c.h} – ${end}) chevauche :</p>${L.slice(0,4).map(x=>`<div class="card ovbox" style="margin:6px 0"><b>${fd(x.d)}</b>${x.conf.map(o=>`<div class="line"><span>${esc(o.t[3])}</span><small>${o.t[1]} – ${hm(tm(o.t[1])+duration(o.t))}</small></div>`).join('')}</div>`).join('')}${L.length>4?`<small>+ ${L.length-4} autres dates</small>`:''}<div class="btnrow">${c.free?`<button class="go" onclick="ovGo('free')">Placer à ${c.free}</button>`:''}<button onclick="ovGo('old')">Décaler l’existant après</button><button onclick="ovGo('edit')">Modifier l’heure</button><button onclick="ovGo('keep')">Garder les deux</button></div>`)};
+window.ovGo=function(a){let c=window.__ov;if(!c)return;if(a==='edit'){closeD();return}if(a==='old'){let p=tm(c.h)+c.dur;for(let x of ovl(c.first,c.h,c.dur,c.skip)){if(p<1440){x.t[1]=hm(p);p+=duration(x.t)}}save()}closeD();c.run(a==='free'?c.free:null)};
+function dayPairs(d){let a=all().filter(x=>x.t[0]===d).sort((x,y)=>tm(x.t[1])-tm(y.t[1])),o=[];for(let k=1;k<a.length;k++){let p=a[k-1];if(tm(p.t[1])+duration(p.t)>tm(a[k].t[1]))o.push([p,a[k]])}return o}
+window.ovDaySheet=function(d){d=d||date;let P=dayPairs(d),o=dsheet('Actions qui se chevauchent',`<small>${fd(d)}</small>${P.map(([a,b])=>{let e=tm(a.t[1])+duration(a.t);return `<div class="card ovbox" style="margin:8px 0"><div class="line"><span>${esc(a.t[3])}</span><small>${a.t[1]} – ${hm(e)}</small></div><div class="line"><span>${esc(b.t[3])}</span><small>${b.t[1]} – ${hm(tm(b.t[1])+duration(b.t))}</small></div><div class="btnrow">${e+duration(b.t)<=1440?`<button class="go" onclick="ovMove(${b.i},'${hm(e)}','${d}')">Décaler la 2e à ${hm(e)}</button>`:''}<button onclick="closeD();edit(${a.i})">Modifier la 1re</button><button onclick="closeD();edit(${b.i})">Modifier la 2e</button></div></div>`}).join('')||'<p>✓ Plus aucun chevauchement.</p>'}`);o.dataset.refresh='1'};
+window.ovMove=function(i,h,d){let t=T(i);if(t){t[1]=h;save()}ovDaySheet(d)};
+/* création / modification : contrôle avant enregistrement */
+{let c0=window.commitEdit;window.commitEdit=function(i,again,ok){if(locked)return;let ed=el('ed'),eh=el('eh'),et=el('et');
+if(!ok&&ed&&eh&&et&&ed.value&&eh.value){let dur=Number(el('em').value),ds=[ed.value];let bad=false;if(el('rc_f')){let r=recRead('rc_',ed.value);if(r.err)bad=true;else ds=r.dates}if(dur>0&&!bad){let L=ovCheck(ds,eh.value,dur,i);if(L.length){ovDialog(L,{h:eh.value,dur,title:et.value,skip:i,first:ds[0],run:t=>{if(t)el('eh').value=t;window.commitEdit(i,again,true)}});return}}}
+let m=metaRead('em_'),old=i>=0?T(i)?.[7]:null,before=s.extra.length,dur=Number(el('em')?.value)||0,h0=eh?.value,dm=el('eg')?.value,d0=ed?.value;c0.call(this,i);if(el('et'))return;
+let rows=i<0?s.extra.slice(before):[T(i)].filter(Boolean);for(let t of rows){let mm=Object.assign({},old&&i>=0?old:{},m||{});for(let k of Object.keys(mm))if(mm[k]===''||mm[k]===undefined)delete mm[k];if(Object.keys(mm).length)t[7]=mm;else if(t[7])delete t[7]}save();
+if(again){edit(-1);if(el('ed')){el('ed').value=d0;el('eh').value=hm(Math.min(1380,tm(h0)+dur));if(dm)el('eg').value=dm;recPrev?.('rc_')}toast('Enregistré ✓ — nouvelle action')}}}
+/* ajout rapide */
+{let q0=window.qSave;window.qSave=function(kind,again,ok){if(kind!=='Action'){let d=el('q_d')?.value;q0.call(this,kind);return againQ(kind,again,{d})}
+let d=el('q_d')?.value,h=el('q_o')?.value,dur=Number(el('q_m')?.value);if(!ok&&d&&h&&dur>0){let r=recRead('qr_',d),ds=r&&!r.err?r.dates:[d],L=r&&r.err?[]:ovCheck(ds,h,dur,-1);if(L.length){ovDialog(L,{h,dur,title:el('q_t')?.value,skip:-1,first:ds[0],run:t=>{if(t)el('q_o').value=t;window.qSave('Action',again,true)}});return}}
+let m=metaRead('qm_'),before=s.extra.length,dom=el('q_g')?.value,h0=h;q0.call(this,kind);if(document.getElementById('qsheet'))return;if(m)for(let t of s.extra.slice(before))t[7]=Object.assign({},m);save();againQ(kind,again,{d,dom,h:h0,dur})}
+function againQ(kind,again,x){if(!again||document.getElementById('qsheet'))return;quickAdd(kind);if(x&&el('q_d')){el('q_d').value=x.d;if(x.h&&el('q_o'))el('q_o').value=hm(Math.min(1380,tm(x.h)+x.dur));if(x.dom&&el('q_g'))el('q_g').value=x.dom}toast('Enregistré ✓ — nouvelle saisie')}}
+{let q1=window.quickAdd;window.quickAdd=function(kind){q1.apply(this,arguments);let o=document.getElementById('qsheet'),g=o?.querySelector('button.go[onclick^="qSave"]');if(!g||g.dataset.n)return;g.dataset.n=1;let k=(g.getAttribute('onclick').match(/qSave\('([^']+)'/)||[])[1];if(k==='Action'&&!el('qm_prio'))g.insertAdjacentHTML('beforebegin',metaHTML('qm_',{}));g.insertAdjacentHTML('afterend',`<button class="again" style="width:100%;margin-top:8px" onclick="qSave('${k}',true)">Enregistrer et nouveau</button>`)}}
+{let e1=window.edit;window.edit=function(i){e1.apply(this,arguments);if(locked||!el('et'))return;let t=i>=0?T(i):null,b=document.querySelector('#view button[onclick^="commitEdit"]');if(!b||el('em_prio'))return;b.insertAdjacentHTML('beforebegin',metaHTML('em_',t?.[7]||{}));let n=b.cloneNode(true);n.setAttribute('onclick',`commitEdit(${i},true)`);n.textContent='Enregistrer et nouveau';n.className='again';b.insertAdjacentElement('afterend',n)}}
+
+/* ===== 2. rubriques facultatives ===== */
+const known=k=>[...new Set(all().flatMap(x=>{let v=(x.t[7]||{})[k];return v?String(v).split(',').map(y=>y.trim()):[]}).filter(Boolean))];
+function metaHTML(p,m){return `<details class="mt card" ${Object.keys(m||{}).some(k=>['prio','lieu','pers','tags','note'].includes(k))?'open':''}><summary>Détails facultatifs (pour vos analyses)</summary><div class="row"><label>Priorité<select id="${p}prio"><option value="">—</option>${PR.map(x=>`<option ${m?.prio===x?'selected':''}>${x}</option>`).join('')}</select></label><label>Lieu<input id="${p}lieu" list="${p}dl" value="${esc(m?.lieu||'')}" placeholder="Maison, bureau…"><datalist id="${p}dl">${known('lieu').map(x=>`<option value="${esc(x)}">`).join('')}</datalist></label></div><div class="row"><label>Avec qui<input id="${p}pers" value="${esc(m?.pers||'')}" placeholder="Prénoms, séparés par ,"></label><label>Étiquettes<input id="${p}tags" value="${esc(m?.tags||'')}" placeholder="urgent, enfants…"></label></div><label>Note<textarea id="${p}note">${esc(m?.note||'')}</textarea></label></details>`}
+function metaRead(p){if(!el(p+'prio'))return null;let m={};for(let k of ['prio','lieu','pers','tags','note']){let v=el(p+k).value.trim();if(v)m[k]=v}return Object.keys(m).length?m:null}
+window.metaHTML=metaHTML;window.metaRead=metaRead;
+
+/* ===== 2b. validation : horaires réels, ressenti ===== */
+{let f0=window.a71finish;window.a71finish=function(i,b,origin){f0.apply(this,arguments);let o=document.getElementById('dsheet'),root=el('a71actual');if(!b||!o||!root||el('ar_s'))return;let t=T(i);if(!t)return;let m=t[7]||{},pe=hm(Math.min(1439,tm(t[1])+duration(t)));
+root.insertAdjacentHTML('afterend',`<h3>Horaires réels</h3><div class="row"><label>Début<input id="ar_s" type="time" value="${esc(m.as||t[1])}"></label><label>Fin<input id="ar_e" type="time" value="${esc(m.ae||pe)}"></label></div><details class="mt"><summary>Ressenti et note (facultatif)</summary><div class="feel">${FEEL.map(([v,e])=>`<label><input type="radio" name="ar_f" value="${v}" ${m.feel===v?'checked':''}><span>${e}</span></label>`).join('')}</div><label>Note<textarea id="ar_n">${esc(m.rnote||'')}</textarea></label></details>`)}}
+{let a0=window.a71save;window.a71save=function(i,origin){let as=el('ar_s')?.value,ae=el('ar_e')?.value,fe=document.querySelector('input[name=ar_f]:checked')?.value,nt=el('ar_n')?.value.trim(),t=T(i),pe=t?hm(Math.min(1439,tm(t[1])+duration(t))):null;
+if(as&&ae&&tm(ae)<=tm(as))return alert('L’heure de fin réelle doit suivre l’heure de début.');a0.apply(this,arguments);if(!t||!s.done[i]||!as||!ae)return;
+let m=t[7]=Object.assign(t[7]||{},{as,ae});if(fe)m.feel=fe;if(nt)m.rnote=nt;save();
+let delta=tm(ae)-tm(pe);if(!delta)return;let later=all().filter(x=>x.t[0]===t[0]&&x.i!==i&&!s.done[x.i]&&tm(x.t[1])>=tm(pe)-1);if(!later.length)return;
+if(confirm(`Fin réelle à ${ae} au lieu de ${pe}. ${delta>0?'Décaler':'Avancer'} de ${Math.abs(delta)} min les ${later.length} action(s) suivante(s) du jour ?`)){for(let x of later){x.t[1]=hm(Math.max(0,Math.min(1439,tm(x.t[1])+delta)))}save();refreshView()}}}
+{let s0=window.actionSheet;window.actionSheet=function(i){s0.apply(this,arguments);let b=document.getElementById('dbody'),t=T(i),m=t?.[7];if(!b||!m)return;let ch=[];if(m.prio)ch.push('Priorité '+m.prio);if(m.lieu)ch.push('📍 '+m.lieu);if(m.pers)ch.push('👥 '+m.pers);if(m.tags)m.tags.split(',').forEach(x=>x.trim()&&ch.push('#'+x.trim()));if(m.as&&m.ae)ch.push(`Réel ${m.as} – ${m.ae}`);if(m.feel)ch.push(FEEL.find(x=>x[0]===m.feel)?.[1]||'');let h=ch.length?`<div style="margin:6px 0">${ch.map(x=>`<span class="chip">${esc(x)}</span>`).join('')}</div>`:'',n=[m.note,m.rnote].filter(Boolean).map(x=>`<p><small>${esc(x)}</small></p>`).join('');b.querySelector('small')?.insertAdjacentHTML('afterend',h+n)}}
+
+/* ===== 1. accueil : date modifiable ===== */
+window.setDay=function(v){if(!v)return;date=v;show('home')};
+window.goDay=function(n){let d=new Date(date+'T12:00:00');d.setDate(d.getDate()+n);setDay(d.toLocaleDateString('sv-SE'))};
+{let h0=window.homeRender;window.homeRender=function(){h0.apply(this,arguments);let hero=document.querySelector('#view .hero');if(!hero)return;let sm=hero.querySelector('small');sm?.insertAdjacentHTML('afterend',`<div class="hdate"><button aria-label="Jour précédent" onclick="goDay(-1)">‹</button><input type="date" id="hd" value="${date}" aria-label="Choisir la date" onchange="setDay(this.value)"><button aria-label="Jour suivant" onclick="goDay(1)">›</button>${date!==realToday()?'<button onclick="goHome()">Aujourd’hui</button>':''}</div>`);let P=dayPairs(date);if(P.length)hero.insertAdjacentHTML('afterend',`<div class="card ovbox"><b>⚠ ${P.length} chevauchement${P.length>1?'s':''} ce jour</b> <button onclick="ovDaySheet()">Résoudre</button></div>`)}}
+{let v0=window.v51Day;window.v51Day=function(){v0.apply(this,arguments);let P=dayPairs(date);if(P.length&&!locked)document.querySelector('#view h2')?.insertAdjacentHTML('afterend',`<div class="card ovbox"><b>⚠ ${P.length} chevauchement${P.length>1?'s':''}</b> <button onclick="ovDaySheet()">Résoudre</button></div>`)}}
+
+/* ===== analyse par rubrique ===== */
+window.analyseView=function(dim,per){if(locked)return;initMoney();let A=window.__an=Object.assign({dim:'dom',per:'90'},window.__an||{});if(dim)A.dim=dim;if(per)A.per=per;let today=realToday(),from=A.per==='all'?'0000':(()=>{let d=new Date();d.setDate(d.getDate()-Number(A.per));return d.toLocaleDateString('sv-SE')})(),
+rows=all().filter(x=>x.t[0]>=from&&x.t[0]<=(A.per==='all'?'9999':today));
+const keys={dom:x=>[x.t[2]],prio:x=>[x.t[7]?.prio||'Non renseignée'],lieu:x=>[x.t[7]?.lieu||'Non renseigné'],tags:x=>(x.t[7]?.tags||'').split(',').map(y=>y.trim()).filter(Boolean).concat(x.t[7]?.tags?[]:['Sans étiquette']),pers:x=>(x.t[7]?.pers||'').split(',').map(y=>y.trim()).filter(Boolean).concat(x.t[7]?.pers?[]:['Seul / non renseigné'])},G={};
+for(let x of rows)for(let k of keys[A.dim](x)){let g=G[k]=G[k]||{n:0,d:0,pm:0,rm:0,rn:0,f:0,fn:0,sp:0};g.n++;if(s.done[x.i])g.d++;g.pm+=duration(x.t);let m=x.t[7];if(m?.as&&m?.ae&&s.done[x.i]){g.rm+=tm(m.ae)-tm(m.as);g.rn++}if(m?.feel){g.f+=Number(m.feel);g.fn++}g.sp+=ab(x.i).re}
+let L=Object.entries(G).sort((a,b)=>b[1].n-a[1].n),mx=Math.max(1,...L.map(x=>x[1].n));
+el('view').innerHTML=`<button class="backlink" onclick="extras()">‹ Mes outils</button><h2>Analyse des actions</h2><div class="row"><label>Regrouper par<select onchange="analyseView(this.value)">${[['dom','Domaine'],['prio','Priorité'],['lieu','Lieu'],['tags','Étiquette'],['pers','Personne']].map(([v,l])=>`<option value="${v}" ${A.dim===v?'selected':''}>${l}</option>`).join('')}</select></label><label>Période<select onchange="analyseView(null,this.value)">${[['30','30 jours'],['90','3 mois'],['365','12 mois'],['all','Tout']].map(([v,l])=>`<option value="${v}" ${A.per===v?'selected':''}>${l}</option>`).join('')}</select></label></div>${L.map(([k,g])=>`<div class="card an"><div class="line" style="border:0;padding:0"><b>${esc(k)}</b><span>${g.n} action${g.n>1?'s':''} · ${Math.round(100*g.d/g.n)} % faites</span></div><div class="bar"><i style="width:${100*g.n/mx}%"></i></div><small class="m">Prévu ${g.pm} min${g.rn?` · Réel ${g.rm} min (${g.rm-g.pm>=0?'+':''}${g.rm-g.pm})`:''}${g.fn?` · Ressenti ${(g.f/g.fn).toFixed(1)}/5`:''}${g.sp?` · Dépenses ${fmt(g.sp)}`:''}</small></div>`).join('')||'<div class="card"><small>Aucune action sur cette période.</small></div>'}<small>Renseignez priorité, lieu, personnes et étiquettes dans « Détails facultatifs » à la création, et les horaires réels à la validation.</small>`;scrollTo(0,0)};
+{let nav=el('topNav'),b=[...nav.querySelectorAll('button')].find(x=>x.textContent.startsWith('Budget des actions'));if(b){let n=document.createElement('button');n.textContent='Analyse des actions  ›';n.onclick=()=>{closeNav();analyseView();scrollTo(0,0)};b.after(n)}}
+})();
+</script>
+
 </html>
