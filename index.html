@@ -1151,13 +1151,13 @@ new MutationObserver(ms=>{for(let m of ms)for(let n of m.addedNodes)if(n.nodeTyp
 {let e0=window.enter;if(e0)window.enter=function(){document.activeElement?.blur?.();let x=el('pinInput');if(x)x.value='';return e0.apply(this,arguments)}}
 
 /* ============ 2. PAGE MENU HIÉRARCHIQUE ============ */
-const ICO={'Accueil':'🏠','Ma journée':'☀️','Planning':'🗓️','Temps libre':'🕓','Finances':'💳','Budget mensuel':'📅','Budget des actions':'🎯','Analyse des actions':'🔎','Rapport mensuel':'📄','Vue semaine':'🗓️','Échéances et rappels':'⏰','À régulariser':'🧾','Prévisions financières':'📈','Créances et dettes':'🤝','Zakat':'🌙','Spiritualité':'🕌','Anglais':'🔤','Famille':'👨‍👩‍👧','Santé / Sport':'🏃','Carrière':'💼','Canada':'🍁','Patrimoine':'🏦','Entrepreneuriat':'🚀','Omra':'🕋','Objectifs':'🎯','Mesures de poids':'⚖️','Suivi santé':'❤️','Habitudes':'🔁','Bilan':'📊','Vision 360°':'🔭','Cockpit 360°':'🧭','Relations entre modules':'🕸️','Objectifs stratégiques':'🏁','Risques personnels':'⚠️','Journal personnel':'📓','Boîte à idées':'💡','Paramètres':'⚙️','Mot de passe':'🔑','Questions automatiques':'❓','Sauvegarde':'💾','Confidentialité':'🕶️','Centre d’exportation':'📤','Mes outils · V5':'🧰','Verrouiller':'🔒','Centre de paramètres':'⚙️'};
+const ICO={'Accueil':'🏠','Ma journée':'☀️','Planning':'🗓️','Temps libre':'🕓','Finances':'💳','Budget mensuel':'📅','Budget des actions':'🎯','Analyse des actions':'🔎','Rapport mensuel':'📄','Vue semaine':'🗓️','Échéances et rappels':'⏰','À régulariser':'🧾','Prévisions financières':'📈','Créances et dettes':'🤝','Zakat':'🌙','Spiritualité':'🕌','Anglais':'🔤','Famille':'👨‍👩‍👧','Santé / Sport':'🏃','Carrière':'💼','Canada':'🍁','Patrimoine':'🏦','Placements et patrimoine':'💎','Terrains et maisons':'🏡','Fonds (FCP)':'📈','Assurance vie':'🛡️','Entrepreneuriat':'🚀','Omra':'🕋','Objectifs':'🎯','Mesures de poids':'⚖️','Suivi santé':'❤️','Habitudes':'🔁','Bilan':'📊','Vision 360°':'🔭','Cockpit 360°':'🧭','Relations entre modules':'🕸️','Objectifs stratégiques':'🏁','Risques personnels':'⚠️','Journal personnel':'📓','Boîte à idées':'💡','Paramètres':'⚙️','Mot de passe':'🔑','Questions automatiques':'❓','Sauvegarde':'💾','Confidentialité':'🕶️','Centre d’exportation':'📤','Mes outils · V5':'🧰','Verrouiller':'🔒','Centre de paramètres':'⚙️'};
 const NM={'Spiritualité@journal':'Journal spirituel','Famille@journal':'Journal familial'};
 const DEF=()=>[
  {id:'pil',n:'Pilotage personnel',ic:'🧭',subs:[{id:'pil0',n:'',items:['Accueil','Ma journée','Objectifs','Objectifs stratégiques','Vision 360°','Cockpit 360°','Bilan']}]},
  {id:'pla',n:'Planning et organisation',ic:'🗓️',subs:[{id:'pla0',n:'',items:['Planning','Vue semaine','Temps libre','Habitudes','Échéances et rappels']}]},
  {id:'fin',n:'Finances et trésorerie',ic:'💰',subs:[{id:'fin1',n:'Au quotidien',ic:'💳',items:['Finances','Budget mensuel','Budget des actions','À régulariser']},{id:'fin2',n:'Dettes et créances',ic:'🤝',items:['Créances et dettes']},{id:'fin3',n:'Prévisions et analyses',ic:'📈',items:['Prévisions financières','Analyse des actions','Rapport mensuel']}]},
- {id:'pat',n:'Patrimoine et investissements',ic:'🏦',subs:[{id:'pat0',n:'',items:['Patrimoine','Entrepreneuriat']}]},
+ {id:'pat',n:'Patrimoine et investissements',ic:'🏦',subs:[{id:'pat0',n:'',items:['Placements et patrimoine','Patrimoine','Terrains et maisons','Fonds (FCP)','Assurance vie','Entrepreneuriat']}]},
  {id:'fam',n:'Famille et maison',ic:'🏡',subs:[{id:'fam0',n:'',items:['Famille']}]},
  {id:'san',n:'Santé et sport',ic:'💪',subs:[{id:'san0',n:'',items:['Santé / Sport','Mesures de poids','Suivi santé']}]},
  {id:'spi',n:'Spiritualité',ic:'🕌',subs:[{id:'spi1',n:'Pratique religieuse',ic:'🤲',items:['Spiritualité','Omra']},{id:'spi2',n:'Zakat et dons',ic:'🌙',items:['Zakat']}]},
@@ -1254,6 +1254,153 @@ if(typeof SEC==='object'&&SEC.menu){let m=SEC.menu;SEC.menu=function(){return `<
   if(vv){vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}
   document.addEventListener('focusin',e=>{let t=e.target;if(!t.matches||!t.matches('input,select,textarea'))return;if(!t.closest('#qsheet,#dsheet,#apass'))return;setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)})}
 window.quickHomeButton=function(){};
+})();
+</script>
+
+<style>
+.iv h2{margin:6px 0}
+.ivk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.ivk div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+html[data-theme=dark] .ivk div{background:#1d2b27;border-color:#33463f}
+.ivk small{display:block;color:var(--mut);font-size:11px}
+.ivk b{font-size:17px}
+.ivg{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mut);margin:16px 2px 4px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ivg button{width:auto;min-height:32px;padding:4px 10px;font-size:12px;text-transform:none;letter-spacing:0}
+.ivr{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;margin:6px 0;color:var(--ink)}
+html[data-theme=dark] .ivr{background:#1d2b27;border-color:#33463f;color:#eaf2ee}
+.ivr small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+.ivr b{white-space:nowrap}
+.ivp{color:#1b7a46}.ivn{color:#b3261e}
+.ivb{display:inline-block;font-size:11px;padding:2px 8px;border-radius:99px;background:#fff3d6;color:#7a5a12;margin-left:6px;font-weight:600}
+.ivw{background:#fff7e0;border:1px solid #e6c971;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px;color:#5b4410}
+html[data-theme=dark] .ivw{background:#3a3418;color:#f3e4b8;border-color:#7a6a2a}
+.ivt{width:100%;border-collapse:collapse;font-size:13px}
+.ivt td,.ivt th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.ivt td:last-child,.ivt th:last-child{text-align:right}
+.ivbtn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.ivbtn button{width:auto;flex:1;min-width:130px}
+</style>
+<script>
+(()=>{
+const toast=m=>{let d=document.createElement('div');d.className='toast';d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),2200)};const N=x=>Number(x)||0,TD=()=>new Date().toLocaleDateString('sv-SE'),M=x=>fmt(Math.round(N(x)));
+const dec=(x,d=4)=>N(x).toLocaleString('fr-FR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(a,b)=>b>0?((a-b)/b*100).toLocaleString('fr-FR',{maximumFractionDigits:2})+' %':'—';
+const gp=(v,c)=>`<span class="${v-c>=0?'ivp':'ivn'}">${v-c>=0?'+':'−'}${M(Math.abs(v-c))}</span>`;
+const dfr=d=>d?new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+const uid=()=>'i'+Math.random().toString(36).slice(2,9);
+/* ---------- données ---------- */
+function seed(I){
+ I.funds=[
+  {id:'f1',name:'FCP TAWFIR HALAL',type:'FCP · Fonds Actions',parts:117.5783,invested:807521.11,vl:6760.4953,vlDate:TD(),hist:[{date:TD(),vl:6760.4953}],ops:[],note:'Gestionnaire : asset management (FCP grand public)'},
+  {id:'f2',name:'AURORE OPPORTUNITES',type:'FCP · Fonds Actions',parts:42.4556,invested:514354.13,vl:12584.4304,vlDate:TD(),hist:[{date:TD(),vl:12584.4304}],ops:[],note:'Gestionnaire : asset management (FCP grand public)'}];
+ let L=[];
+ const dates={1:'2021-11-20',2:'2021-11-26',3:'2021-11-17',4:'2021-11-26'};
+ for(let k=1;k<=4;k++)L.push({id:'h'+k,ref:'05-BJ-'+k,name:'Maison 05-BJ-'+k,grp:'Maisons Espace Diobass (location-vente)',kind:'Maison',place:'Sangué, Notto Diobass (Thiès)',surface:200,built:64,cost:12000000,costDate:'2021-11-29',paid:1500000,owed:'',status:'En location-vente',
+  notes:'Maison F3 de 64 m² sur parcelle de 200 m² (lot 05, droit au bail 07220101033000010). Le bailleur EFT SA reste propriétaire jusqu’au paiement intégral. Retard : pénalité 14 % l’an. Paiement anticipé possible dès 500 000 F.',
+  ctr:{bailleur:'Espace Une Famille Un Toit SA (EFT)',price:12000000,apport:1500000,apportDate:'2021-11-29',promise:dates[k],mensualite:105000,start:'2023-06-06',years:15,keys:'2023-06-06'},hist:[]});
+ const q=(id,ref,grp,d,n)=>({id,ref,name:'Parcelle '+ref,grp,kind:'Terrain',place:'Lotissement Thiaoune Bambara, commune de Chérif Lo',surface:'',cost:50000,costDate:d,status:'Attribué (affectation du 13/08/2018)',
+  notes:'Frais de bornage 50 000 F payés à la recette municipale de Chérif Lo (perception de Tivaouane), quittance du '+dfr(d)+'. Décision d’affectation du 13/08/2018 : mise en valeur exigée sous 2 ans, sinon désaffectation possible après mise en demeure.',hist:[]});
+ for(let k=2020;k<=2025;k++)L.push(q('p'+k,'SR'+k,'Parcelles Chérif Lo · Extension 2A','2021-12-07'));
+ let gm=[];for(let k=5976;k<=5989;k++)gm.push([k,'2021-12-07']);gm.push([5996,'2021-12-14'],[5997,'2021-12-14']);
+ for(let [k,d] of gm)L.push(q('p'+k,'GM'+k,'Parcelles Chérif Lo · Extension 2AB',d));
+ I.lands=L;I.life={monthly:200000,day:5,insurer:'',ref:'',start:''};I.seed=1;
+ lifeAcc();save()}
+function lifeAcc(){initMoney();if(!s.accounts.some(a=>a.id==='life'))s.accounts.push({id:'life',name:'Assurance vie',opening:0,reserved:0});
+ for(let t of['Dépense','Revenu']){let c=s.categories[t];if(Array.isArray(c)&&!c.includes('Placements'))c.push('Placements')}}
+window.inv=function(){if(!s.inv)s.inv={};if(!s.inv.seed)seed(s.inv);return s.inv};
+const lastV=l=>l.hist&&l.hist.length?[...l.hist].sort((a,b)=>a.date.localeCompare(b.date)).slice(-1)[0]:null;
+const needEval=l=>{let v=lastV(l);return !v||(new Date(TD())-new Date(v.date))/864e5>365};
+const landVal=l=>{let v=lastV(l);return v?N(v.value):N(l.cost)};
+const fundVal=f=>N(f.parts)*N(f.vl);
+const lifeBal=()=>{lifeAcc();return N(balances().life)};
+function back(f){window.__ivBack=f}
+function mkView(title,html,f){el('view').innerHTML=`<div class="iv">${html}</div>`;setLastView(f);back(f);window.scrollTo(0,0)}
+function rel(){let f=window.__ivBack;if(f)f()}
+/* ---------- vue d'ensemble ---------- */
+window.ivOverview=function(){let I=inv(),b=balances(),cash=s.accounts.filter(a=>a.id!=='life'&&!a.archived).reduce((n,a)=>n+N(b[a.id]),0),life=lifeBal(),fv=I.funds.reduce((n,f)=>n+fundVal(f),0),fi=I.funds.reduce((n,f)=>n+N(f.invested),0),
+ lv=I.lands.reduce((n,l)=>n+landVal(l),0),lc=I.lands.reduce((n,l)=>n+N(l.cost),0),unev=I.lands.filter(l=>!lastV(l)).length,
+ debt=obligations().filter(o=>o.kind==='Dette').reduce((n,o)=>n+remaining(o),0),owed=I.lands.reduce((n,l)=>n+N(l.owed),0),owedMiss=I.lands.some(l=>l.kind==='Maison'&&l.owed==='');
+ let tot=cash+life+fv+lv,net=tot-debt-owed;
+ mkView('',`<h2>Placements et patrimoine</h2><div class="ivk"><div><small>Liquidités (comptes)</small><b>${M(cash)}</b></div><div><small>Assurance vie</small><b>${M(life)}</b></div><div><small>Fonds (FCP)</small><b>${M(fv)}</b></div><div><small>Terrains et maisons</small><b>${M(lv)}</b></div></div>
+ <div class="ivk"><div><small>Total des avoirs</small><b>${M(tot)}</b></div><div><small>Dettes (fiches) + reste à payer des biens</small><b>${M(debt+owed)}</b></div></div>
+ <div class="card"><div class="line"><span>Patrimoine net</span><b>${M(net)}</b></div><div class="line"><span>Plus-value des fonds</span><b>${gp(fv,fi)}</b></div></div>
+ ${owedMiss?'<div class="ivw">Le « reste à payer » des 4 maisons en location-vente n’est pas encore renseigné : le patrimoine net est donc surévalué. Ouvrez chaque maison pour le saisir.</div>':''}
+ ${unev?`<div class="ivw">${unev} bien(s) ne sont pas encore évalués : ils sont comptés à leur coût d’acquisition (${M(lc)}).</div>`:''}
+ <button class="ivr" onclick="ivFunds()"><span>📈 Fonds (FCP)<small>${I.funds.length} fonds · valeur ${M(fv)}</small></span><span>›</span></button>
+ <button class="ivr" onclick="ivLife()"><span>🛡️ Assurance vie<small>Cotisation ${M(I.life.monthly)} / mois</small></span><span>›</span></button>
+ <button class="ivr" onclick="ivLands()"><span>🏡 Terrains et maisons<small>${I.lands.length} biens · coût ${M(lc)}</small></span><span>›</span></button>`,window.ivOverview)};
+/* ---------- fonds ---------- */
+window.ivFunds=function(){let I=inv(),v=I.funds.reduce((n,f)=>n+fundVal(f),0),c=I.funds.reduce((n,f)=>n+N(f.invested),0);
+ mkView('',`<h2>Fonds (FCP)</h2><div class="ivk"><div><small>Valeur du portefeuille</small><b>${M(v)}</b></div><div><small>Investi</small><b>${M(c)}</b></div></div><div class="card"><div class="line"><span>Gain / perte</span><b>${gp(v,c)} <small>(${pct(v,c)})</small></b></div></div>
+ ${I.funds.map(f=>`<button class="ivr" onclick="ivFundSheet('${f.id}')"><span><b>${esc(f.name)}</b><small>${dec(f.parts)} parts · VL ${dec(f.vl)} (${dfr(f.vlDate)})</small></span><span style="text-align:right"><b>${M(fundVal(f))}</b><small>${gp(fundVal(f),N(f.invested))}</small></span></button>`).join('')||'<p class="m">Aucun fonds.</p>'}
+ <div class="ivbtn"><button class="go" onclick="ivVlSheet()">Mettre à jour les VL</button><button onclick="ivFundForm()">＋ Ajouter un fonds</button></div>`,window.ivFunds)};
+function spark(h){if(!h||h.length<2)return'';let H=[...h].sort((a,b)=>a.date.localeCompare(b.date)).slice(-24),mn=Math.min(...H.map(x=>x.vl)),mx=Math.max(...H.map(x=>x.vl)),r=mx-mn||1,p=H.map((x,i)=>`${(i/(H.length-1)*100).toFixed(1)},${(28-(x.vl-mn)/r*26).toFixed(1)}`).join(' ');return`<svg viewBox="0 0 100 30" style="width:100%;height:60px" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="#b28b43" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`}
+window.ivFundSheet=function(id){let f=inv().funds.find(x=>x.id===id);if(!f)return;let pru=N(f.parts)?N(f.invested)/N(f.parts):0;
+ dsheet(esc(f.name),`<div class="ivk"><div><small>Valeur</small><b>${M(fundVal(f))}</b></div><div><small>Investi</small><b>${M(f.invested)}</b></div><div><small>Gain / perte</small><b>${gp(fundVal(f),N(f.invested))}</b></div><div><small>Performance</small><b>${pct(fundVal(f),N(f.invested))}</b></div></div>
+ <div class="line"><span>Parts</span><b>${dec(f.parts)}</b></div><div class="line"><span>Prix de revient moyen</span><b>${dec(pru)}</b></div><div class="line"><span>Dernière VL (${dfr(f.vlDate)})</span><b>${dec(f.vl)}</b></div>${spark(f.hist)}
+ <div class="ivbtn"><button class="go" onclick="ivOpForm('${id}','Achat')">Acheter des parts</button><button onclick="ivOpForm('${id}','Vente')">Vendre</button><button onclick="ivOpForm('${id}','Distribution')">Dividende reçu</button></div>
+ ${(f.ops||[]).length?`<b>Opérations</b><table class="ivt">${[...f.ops].reverse().slice(0,12).map(o=>`<tr><td>${dfr(o.date)}</td><td>${o.type}${o.parts?` · ${dec(o.parts)} parts`:''}</td><td>${M(o.amount)}</td></tr>`).join('')}</table>`:''}
+ <div class="ivbtn"><button onclick="ivFundForm('${id}')">Modifier la fiche</button><button onclick="ivDelFund('${id}')">Supprimer</button></div>`)};
+window.ivFundForm=function(id){let f=id?inv().funds.find(x=>x.id===id):{name:'',type:'FCP · Fonds Actions',parts:'',invested:'',vl:''};
+ dsheet(id?'Modifier le fonds':'Nouveau fonds',`<label>Nom<input id="ff_n" value="${esc(f.name)}"></label><label>Type<input id="ff_t" value="${esc(f.type)}"></label><div class="row"><label>Nombre de parts<input id="ff_p" type="number" step="any" inputmode="decimal" value="${f.parts}"></label><label>VL actuelle<input id="ff_v" type="number" step="any" inputmode="decimal" value="${f.vl}"></label></div><label>Montant investi (total)<input id="ff_i" type="number" step="any" inputmode="decimal" value="${f.invested}"></label><button class="go" onclick="ivFundSave('${id||''}')">Enregistrer</button>`)};
+window.ivFundSave=function(id){let n=el('ff_n').value.trim(),p=N(el('ff_p').value),v=N(el('ff_v').value),i=N(el('ff_i').value);if(!n||p<0||v<=0)return alert('Nom, parts et VL requis.');let I=inv(),f=id?I.funds.find(x=>x.id===id):{id:uid(),hist:[],ops:[]};
+ let ch=!id||N(f.vl)!==v;Object.assign(f,{name:n,type:el('ff_t').value.trim(),parts:p,vl:v,invested:i,vlDate:ch?TD():f.vlDate});if(ch)f.hist.push({date:TD(),vl:v});if(!id)I.funds.push(f);save();closeD();rel()};
+window.ivDelFund=function(id){if(!confirm('Supprimer ce fonds de l’application ?'))return;let I=inv();I.funds=I.funds.filter(x=>x.id!==id);save();closeD();rel()};
+window.ivVlSheet=function(){let I=inv();dsheet('Mettre à jour les VL',`<label>Date<input id="vl_d" type="date" value="${TD()}"></label>${I.funds.map(f=>`<label>${esc(f.name)} <small>(actuelle ${dec(f.vl)})</small><input class="vl_i" data-id="${f.id}" type="number" step="any" inputmode="decimal" value="${f.vl}"></label>`).join('')}<button class="go" onclick="ivVlSave()">Enregistrer</button>`)};
+window.ivVlSave=function(){let I=inv(),d=el('vl_d').value||TD();for(let i of document.querySelectorAll('.vl_i')){let f=I.funds.find(x=>x.id===i.dataset.id),v=N(i.value);if(f&&v>0&&v!==N(f.vl)){f.vl=v;f.vlDate=d;f.hist=(f.hist||[]).filter(h=>h.date!==d);f.hist.push({date:d,vl:v})}}save();closeD();rel()};
+window.ivOpForm=function(id,type){let f=inv().funds.find(x=>x.id===id),dv=type==='Distribution';
+ dsheet(type==='Achat'?'Acheter des parts':type==='Vente'?'Vendre des parts':'Dividende reçu',`<label>Date<input id="op_d" type="date" value="${TD()}"></label>${dv?`<label>Montant reçu<input id="op_a" type="number" inputmode="numeric"></label>`:`<div class="row"><label>${type==='Achat'?'Montant investi':'Parts à vendre'}<input id="op_a" type="number" step="any" inputmode="decimal" oninput="ivOpCalc('${type}')"></label><label>VL appliquée<input id="op_v" type="number" step="any" inputmode="decimal" value="${f.vl}" oninput="ivOpCalc('${type}')"></label></div><div class="ivw" id="op_h">—</div>`}
+ <label>${type==='Achat'?'Payé depuis le compte':'Versé sur le compte'}<select id="op_k"><option value="">Ne pas toucher aux comptes</option>${opts(s.accounts)}</select></label><button class="go" onclick="ivOpSave('${id}','${type}')">Enregistrer</button>`)};
+window.ivOpCalc=function(t){let a=N(el('op_a').value),v=N(el('op_v').value),h=el('op_h');if(!h)return;h.textContent=!a||!v?'—':t==='Achat'?dec(a/v)+' parts achetées':'Produit de la vente : '+M(a*v)};
+window.ivOpSave=function(id,type){let I=inv(),f=I.funds.find(x=>x.id===id),d=el('op_d').value||TD(),a=N(el('op_a').value),k=el('op_k').value,v=type==='Distribution'?0:N(el('op_v').value);if(a<=0||(type!=='Distribution'&&v<=0))return alert('Vérifiez les montants.');
+ let amt,parts=0;if(type==='Achat'){parts=a/v;amt=a;f.parts=N(f.parts)+parts;f.invested=N(f.invested)+a}else if(type==='Vente'){if(a>N(f.parts)+1e-9)return alert('Vous ne possédez pas autant de parts.');let pru=N(f.invested)/N(f.parts);parts=a;amt=a*v;f.invested=Math.max(0,N(f.invested)-pru*a);f.parts=N(f.parts)-a}else amt=a;
+ if(type!=='Distribution'){f.vl=v;f.vlDate=d;f.hist=(f.hist||[]).filter(h=>h.date!==d);f.hist.push({date:d,vl:v})}
+ f.ops=f.ops||[];f.ops.push({date:d,type,parts,amount:amt});
+ if(k){let c=type==='Distribution'?'Dividendes':'Placements';lifeAcc();s.money.push({date:d,type:type==='Achat'?'Dépense':'Revenu',label:(type==='Achat'?'Achat parts ':type==='Vente'?'Vente parts ':'Dividende ')+f.name,amount:amt,account:k,category:c})}
+ save();closeD();rel();toast('Enregistré ✓')};
+/* ---------- assurance vie ---------- */
+window.ivLife=function(){let I=inv(),L=I.life,b=lifeBal(),m=TD().slice(0,7),paid=s.money.filter(x=>x.type==='Transfert'&&x.to==='life'&&x.date.startsWith(m)).reduce((n,x)=>n+N(x.amount),0),tot=s.money.filter(x=>x.type==='Transfert'&&x.to==='life').reduce((n,x)=>n+N(x.amount),0),out=s.money.filter(x=>x.account==='life'&&(x.type==='Dépense'||x.type==='Transfert')).reduce((n,x)=>n+N(x.amount),0);
+ mkView('',`<h2>Assurance vie</h2><div class="ivk"><div><small>Valeur actuelle (compte « Assurance vie »)</small><b>${M(b)}</b></div><div><small>Cotisation mensuelle</small><b>${M(L.monthly)}</b></div><div><small>Versé via l’application</small><b>${M(tot)}</b></div><div><small>Retiré / dépensé</small><b>${M(out)}</b></div></div>
+ <div class="card"><div class="line"><span>Cotisation de ce mois</span><b>${paid>=N(L.monthly)?'<span class="ivp">✔ versée</span>':paid>0?'<span class="ivb">partielle ('+M(paid)+')</span>':'<span class="ivn">à verser (avant le '+(L.day||5)+')</span>'}</b></div>${L.insurer?`<div class="line"><span>Assureur</span><b>${esc(L.insurer)}</b></div>`:''}${L.ref?`<div class="line"><span>N° de contrat</span><b>${esc(L.ref)}</b></div>`:''}</div>
+ <div class="ivw">L’assurance vie est un <b>compte</b> de l’application : vous pouvez la choisir comme « compte source » pour n’importe quelle dépense, action ou dépense prévue, et elle baisse alors comme n’importe quel compte.</div>
+ <div class="ivbtn"><button class="go" onclick="ivLifePay()">Verser la cotisation</button><button onclick="s.lastAcc='life';quickAdd('Dépense')">Payer une dépense avec l’assurance vie</button><button onclick="ivLifeSet()">Mettre à jour la valeur</button><button onclick="ivLifeBack()">Retrait vers un compte</button><button onclick="ivLifeCfg()">Réglages du contrat</button></div>`,window.ivLife)};
+window.ivLifePay=function(){let L=inv().life;dsheet('Verser la cotisation',`<label>Montant<input id="lp_a" type="number" inputmode="numeric" value="${N(L.monthly)}"></label><label>Date<input id="lp_d" type="date" value="${TD()}"></label><label>Depuis le compte<select id="lp_k">${opts(s.accounts.filter(a=>a.id!=='life'))}</select></label><button class="go" onclick="ivLifePaySave()">Enregistrer le versement</button>`);if(s.lastAcc&&s.lastAcc!=='life'&&el('lp_k'))el('lp_k').value=s.lastAcc};
+window.ivLifePaySave=function(){let a=N(el('lp_a').value),d=el('lp_d').value,k=el('lp_k').value;if(a<=0||!d||!k)return alert('Vérifiez les champs.');lifeAcc();s.money.push({date:d,type:'Transfert',label:'Cotisation assurance vie',amount:a,account:k,to:'life',category:'Transfert'});s.lastAcc=k;save();closeD();rel();toast('Cotisation enregistrée ✓')};
+window.ivLifeSet=function(){dsheet('Valeur de l’assurance vie',`<p><small>Saisissez la valeur indiquée par votre assureur : l’écart avec le solde du compte est enregistré comme gain ou perte.</small></p><label>Valeur actuelle<input id="ls_v" type="number" inputmode="numeric" value="${Math.round(lifeBal())}"></label><label>Date<input id="ls_d" type="date" value="${TD()}"></label><button class="go" onclick="ivLifeSetSave()">Enregistrer</button>`)};
+window.ivLifeSetSave=function(){let v=N(el('ls_v').value),d=el('ls_d').value||TD(),b=lifeBal(),diff=v-b;if(!diff){closeD();return}lifeAcc();let hasOps=s.money.some(x=>x.account==='life'||x.to==='life');
+ if(!hasOps){let a=s.accounts.find(x=>x.id==='life');a.opening=N(a.opening)+diff}else s.money.push({date:d,type:diff>0?'Revenu':'Dépense',label:'Ajustement de valeur assurance vie',amount:Math.abs(diff),account:'life',category:'Placements'});
+ save();closeD();rel()};
+window.ivLifeBack=function(){dsheet('Retrait de l’assurance vie',`<label>Montant<input id="lb_a" type="number" inputmode="numeric"></label><label>Date<input id="lb_d" type="date" value="${TD()}"></label><label>Vers le compte<select id="lb_k">${opts(s.accounts.filter(a=>a.id!=='life'))}</select></label><button class="go" onclick="ivLifeBackSave()">Enregistrer</button>`)};
+window.ivLifeBackSave=function(){let a=N(el('lb_a').value),d=el('lb_d').value,k=el('lb_k').value;if(a<=0||!d||!k)return alert('Vérifiez les champs.');s.money.push({date:d,type:'Transfert',label:'Retrait assurance vie',amount:a,account:'life',to:k,category:'Transfert'});save();closeD();rel()};
+window.ivLifeCfg=function(){let L=inv().life;dsheet('Réglages du contrat',`<label>Cotisation mensuelle<input id="lc_m" type="number" value="${N(L.monthly)}"></label><label>Jour de versement<input id="lc_j" type="number" min="1" max="28" value="${L.day||5}"></label><label>Assureur<input id="lc_i" value="${esc(L.insurer||'')}"></label><label>N° de contrat<input id="lc_r" value="${esc(L.ref||'')}"></label><button class="go" onclick="ivLifeCfgSave()">Enregistrer</button>`)};
+window.ivLifeCfgSave=function(){let L=inv().life;L.monthly=N(el('lc_m').value);L.day=Math.min(28,Math.max(1,N(el('lc_j').value)||5));L.insurer=el('lc_i').value.trim();L.ref=el('lc_r').value.trim();save();closeD();rel()};
+/* ---------- terrains et maisons ---------- */
+window.ivLands=function(){let I=inv(),G={};for(let l of I.lands)(G[l.grp||'Autres']=G[l.grp||'Autres']||[]).push(l);let lv=I.lands.reduce((n,l)=>n+landVal(l),0),lc=I.lands.reduce((n,l)=>n+N(l.cost),0),ne=I.lands.filter(needEval).length;
+ mkView('',`<h2>Terrains et maisons</h2><div class="ivk"><div><small>Coût d’acquisition</small><b>${M(lc)}</b></div><div><small>Valeur estimée</small><b>${M(lv)}</b></div></div>${ne?`<div class="ivw">📅 ${ne} bien(s) à évaluer (aucune évaluation ou plus d’un an).</div>`:''}
+ ${Object.entries(G).map(([g,L])=>`<div class="ivg"><span>${esc(g)} · ${L.length}</span><button onclick="ivBulk('${esc(g).replace(/'/g,'’')}')">Évaluer le groupe</button></div>${L.map(l=>{let v=lastV(l);return`<button class="ivr" onclick="ivLandSheet('${l.id}')"><span><b>${esc(l.name)}</b>${needEval(l)?'<span class="ivb">à évaluer</span>':''}<small>${l.kind==='Maison'?'Location-vente · '+l.surface+' m²':'Coût '+M(l.cost)}${v?' · évalué '+dfr(v.date):''}</small></span><span style="text-align:right"><b>${M(landVal(l))}</b>${v?`<small>${gp(N(v.value),N(l.cost))}</small>`:'<small>au coût</small>'}</span></button>`}).join('')}`).join('')}
+ <div class="ivbtn"><button onclick="ivLandForm()">＋ Ajouter un bien</button><button onclick="ivBulk('')">Évaluer tous les biens</button></div>`,window.ivLands)};
+window.ivLandSheet=function(id){let l=inv().lands.find(x=>x.id===id);if(!l)return;let v=lastV(l),c=l.ctr;
+ dsheet(esc(l.name),`<div class="ivk"><div><small>Coût d’acquisition</small><b>${M(l.cost)}</b></div><div><small>Valeur estimée</small><b>${M(landVal(l))}</b></div></div>
+ <div class="line"><span>Date d’acquisition</span><b>${dfr(l.costDate)}</b></div><div class="line"><span>Situation</span><b>${esc(l.status||'')}</b></div><div class="line"><span>Lieu</span><b>${esc(l.place||'')}</b></div>${l.surface?`<div class="line"><span>Superficie</span><b>${esc(l.surface)} m²${l.built?` (bâti ${l.built} m²)`:''}</b></div>`:''}
+ ${c?`<div class="ivg"><span>Contrat de location-vente</span></div><div class="line"><span>Bailleur</span><b>${esc(c.bailleur)}</b></div><div class="line"><span>Prix de vente</span><b>${M(c.price)}</b></div><div class="line"><span>Apport (${dfr(c.apportDate)})</span><b>${M(c.apport)}</b></div><div class="line"><span>Mensualité (dès ${dfr(c.start)})</span><b>${M(c.mensualite)}</b></div><div class="line"><span>Durée / fin prévue</span><b>${c.years} ans · ${dfr(String(+c.start.slice(0,4)+c.years)+c.start.slice(4))}</b></div><div class="line"><span>Déjà versé (à compléter)</span><b>${M(l.paid)}</b></div><div class="line"><span>Reste à payer (à saisir)</span><b>${l.owed===''?'<span class="ivn">non renseigné</span>':M(l.owed)}</b></div>`:''}
+ <div class="ivg"><span>Évaluations annuelles</span></div>${(l.hist||[]).length?`<table class="ivt"><tr><th>Date</th><th>Valeur</th><th>vs coût</th></tr>${[...l.hist].sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<tr><td>${dfr(h.date)}${h.note?`<br><small>${esc(h.note)}</small>`:''}</td><td>${M(h.value)}</td><td>${gp(N(h.value),N(l.cost))}</td></tr>`).join('')}</table>`:'<p class="m">Aucune évaluation pour l’instant.</p>'}
+ <div class="ivbtn"><button class="go" onclick="ivEvalForm('${id}')">Ajouter une évaluation</button><button onclick="ivLandForm('${id}')">Modifier la fiche</button></div>
+ ${l.notes?`<p><small>${esc(l.notes)}</small></p>`:''}<div class="ivbtn"><button onclick="ivDelLand('${id}')">Supprimer ce bien</button></div>`)};
+window.ivEvalForm=function(id){let l=inv().lands.find(x=>x.id===id),v=lastV(l);dsheet('Évaluer '+esc(l.name),`<label>Date de l’évaluation<input id="ev_d" type="date" value="${TD()}"></label><label>Valeur estimée<input id="ev_v" type="number" inputmode="numeric" value="${v?N(v.value):''}"></label><label>Source / note <small>(agent, voisinage, expert…)</small><input id="ev_n"></label><button class="go" onclick="ivEvalSave('${id}')">Enregistrer</button>`)};
+window.ivEvalSave=function(id){let l=inv().lands.find(x=>x.id===id),v=N(el('ev_v').value),d=el('ev_d').value||TD();if(v<=0)return alert('Saisissez une valeur.');l.hist=(l.hist||[]).filter(h=>h.date!==d);l.hist.push({date:d,value:v,note:el('ev_n').value.trim()});save();closeD();rel()};
+window.ivBulk=function(g){g=g.replace(/’/g,"'");window.__ivg=g;dsheet(g?'Évaluer : '+esc(g):'Évaluer tous les biens',`<p><small>La même valeur par bien sera appliquée à tous les biens concernés. Vous pourrez ensuite ajuster chaque fiche.</small></p><label>Date<input id="bk_d" type="date" value="${TD()}"></label><label>Valeur par bien<input id="bk_v" type="number" inputmode="numeric"></label><label>Source / note<input id="bk_n"></label><button class="go" onclick="ivBulkSave()">Appliquer</button>`)};
+window.ivBulkSave=function(){let v=N(el('bk_v').value),d=el('bk_d').value||TD(),n=el('bk_n').value.trim(),g=window.__ivg;if(v<=0)return alert('Saisissez une valeur.');for(let l of inv().lands)if(!g||(l.grp||'Autres')===g){l.hist=(l.hist||[]).filter(h=>h.date!==d);l.hist.push({date:d,value:v,note:n})}save();closeD();rel()};
+window.ivLandForm=function(id){let l=id?inv().lands.find(x=>x.id===id):{name:'',grp:'Autres biens',kind:'Terrain',place:'',surface:'',cost:'',costDate:TD(),status:'',notes:'',paid:'',owed:''};
+ dsheet(id?'Modifier le bien':'Nouveau bien',`<label>Nom<input id="lf_n" value="${esc(l.name)}"></label><label>Groupe<input id="lf_g" value="${esc(l.grp||'')}"></label><label>Type<select id="lf_k"><option ${l.kind==='Terrain'?'selected':''}>Terrain</option><option ${l.kind==='Maison'?'selected':''}>Maison</option><option ${l.kind==='Autre'?'selected':''}>Autre</option></select></label><label>Lieu<input id="lf_l" value="${esc(l.place||'')}"></label><div class="row"><label>Superficie (m²)<input id="lf_s" type="number" value="${l.surface}"></label><label>Date d’acquisition<input id="lf_d" type="date" value="${l.costDate||''}"></label></div><label>Coût d’acquisition<input id="lf_c" type="number" inputmode="numeric" value="${l.cost}"></label>${l.ctr?`<div class="row"><label>Déjà versé<input id="lf_p" type="number" value="${l.paid}"></label><label>Reste à payer<input id="lf_o" type="number" value="${l.owed}"></label></div>`:''}<label>Situation<input id="lf_t" value="${esc(l.status||'')}"></label><label>Notes<textarea id="lf_x" rows="3">${esc(l.notes||'')}</textarea></label><button class="go" onclick="ivLandSave('${id||''}')">Enregistrer</button>`)};
+window.ivLandSave=function(id){let n=el('lf_n').value.trim();if(!n)return alert('Donnez un nom.');let I=inv(),l=id?I.lands.find(x=>x.id===id):{id:uid(),hist:[]};Object.assign(l,{name:n,grp:el('lf_g').value.trim()||'Autres biens',kind:el('lf_k').value,place:el('lf_l').value.trim(),surface:el('lf_s').value,costDate:el('lf_d').value,cost:N(el('lf_c').value),status:el('lf_t').value.trim(),notes:el('lf_x').value.trim()});if(el('lf_p')){l.paid=N(el('lf_p').value);l.owed=el('lf_o').value===''?'':N(el('lf_o').value)}if(!id)I.lands.push(l);save();closeD();rel()};
+window.ivDelLand=function(id){if(!confirm('Supprimer ce bien de l’application ?'))return;let I=inv();I.lands=I.lands.filter(x=>x.id!==id);save();closeD();rel()};
+/* ---------- menu, accueil, raccourcis ---------- */
+{let nav=el('topNav'),mk=(t,f)=>{let n=document.createElement('button');n.textContent=t+'  ›';n.onclick=()=>{closeNav();f();scrollTo(0,0)};return n};
+ let p=[...nav.querySelectorAll('button')].find(x=>x.textContent.startsWith('Patrimoine')),L=[mk('Placements et patrimoine',()=>ivOverview()),mk('Fonds (FCP)',()=>ivFunds()),mk('Assurance vie',()=>ivLife()),mk('Terrains et maisons',()=>ivLands())];
+ if(p){let a=p;for(let n of L){a.after(n);a=n}}else for(let n of L)nav.append(n)}
+if(window.HW)HW.push({id:'plac',label:'Placements et patrimoine',d:'Fonds, assurance vie, terrains et évaluations à faire',f:()=>{let I=inv(),fv=I.funds.reduce((n,f)=>n+fundVal(f),0),fi=I.funds.reduce((n,f)=>n+N(f.invested),0),ne=I.lands.filter(needEval).length,m=TD().slice(0,7),paid=s.money.some(x=>x.type==='Transfert'&&x.to==='life'&&x.date.startsWith(m));
+ return `<div class="card hw" data-w="plac" onclick="ivOverview()"><h3>Placements et patrimoine</h3><div class="line"><span>Fonds (FCP)</span><b>${M(fv)} <small>${gp(fv,fi)}</small></b></div><div class="line"><span>Assurance vie</span><b>${M(lifeBal())}</b></div><div class="line"><span>Terrains et maisons</span><b>${M(I.lands.reduce((n,l)=>n+landVal(l),0))}</b></div>${ne?`<small>📅 ${ne} bien(s) à évaluer</small><br>`:''}${paid?'':`<small>🛡️ Cotisation assurance vie du mois à verser</small>`}</div>`}});
+if(window.HSHORT===undefined&&typeof SC!=='undefined'){}
 })();
 </script>
 
