@@ -1508,6 +1508,8 @@ html[data-theme=dark] .cfk div,html[data-theme=dark] .cfr{background:#1d2b27;bor
 .cfd .sub{text-align:right;font-size:13px}
 .cfsel{width:100%;margin:6px 0}
 .cfb{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cfb button{width:auto;flex:1;min-width:130px}
+.cfq{border:1px dashed var(--gold,#b28b43);border-radius:14px;padding:8px 10px;margin:10px 0;background:rgba(178,139,67,.07)}
+.cfq select{width:100%;margin:4px 0}.cfq .cfd{grid-template-columns:70px 1fr 90px}.cfq .cfd input{width:100%;min-height:34px;padding:2px 6px;text-align:center}.cfq small{display:block;color:var(--mut);margin:4px 0}.cfq summary{font-size:13px;margin:6px 0;cursor:pointer}
 </style>
 <script>
 (()=>{
@@ -1547,7 +1549,8 @@ window.coffre=function(){let c=cf(),a=acc(),b=a?N(balances()[a.id]):null,T=totF(
  <div class="cfg">Choisir une monnaie</div><select class="cfsel" id="cf_pick" onchange="coffreCur(this.value)"><option value="">— Sélectionner —</option>${codes().map(k=>`<option value="${esc(k)}">${esc(k)} · ${esc(def(k).n)}</option>`).join('')}</select>
  <div class="cfg">Contenu du coffre</div>${act.length?act.map(k=>`<button class="cfr" onclick="coffreCur('${esc(k)}')"><span><b>${esc(k)}</b> · ${esc(def(k).n)}<small>${curPieces(k)} billets/pièces · ${V(curTot(k))} ${esc(k)}</small></span><span style="text-align:right"><b>${F(curTot(k)*rate(k))}</b></span></button>`).join(''):'<p class="m">Le coffre est vide. Choisissez une monnaie pour saisir les billets et les pièces.</p>'}
  <div class="cfb"><button class="go" onclick="coffreSnap()">Enregistrer le comptage du jour</button><button onclick="coffreNew()">＋ Autre monnaie</button></div>
- ${histBlock()}`,window.coffre)};
+ ${mvBlock()}${histBlock()}`,window.coffre)};
+function mvBlock(){let L=s.money.filter(x=>x.cof).slice(-10).reverse();if(!L.length)return'';let pcs=o=>Object.entries(o||{}).map(([k,q])=>q+'×'+k.split(':')[1]).join(', ');return `<div class="cfg">Derniers mouvements du coffre</div>${L.map(x=>`<div class="cfr" style="cursor:default"><span><b>${esc(x.label||x.type)}</b><small>${dfr(x.date)} · ${esc(x.cof.cur)}${Object.keys(x.cof.out).length?' · sorti '+pcs(x.cof.out):''}${Object.keys(x.cof.in).length?' · entré '+pcs(x.cof.in):''}</small></span><b>${F(x.amount)}</b></div>`).join('')}`}
 function histBlock(){let H=[...cf().hist].sort((a,b)=>a.date.localeCompare(b.date));if(!H.length)return'';
  let curveSvg='';if(H.length>1){let W=320,Hh=110,p=8,mn=Math.min(...H.map(x=>x.total)),mx=Math.max(...H.map(x=>x.total)),dv=(mx-mn)||1,X=i=>p+i/(H.length-1)*(W-2*p),Y=v=>p+(1-(v-mn)/dv)*(Hh-2*p);curveSvg=`<svg viewBox="0 0 ${W} ${Hh}" style="width:100%;background:#fff;border:1px solid var(--line);border-radius:12px"><polyline fill="none" stroke="#1b7a46" stroke-width="2" points="${H.map((x,i)=>X(i).toFixed(1)+','+Y(x.total).toFixed(1)).join(' ')}"/>${H.map((x,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(x.total).toFixed(1)}" r="3" fill="#1b7a46"/>`).join('')}</svg>`}
  return `<div class="cfg">Historique des comptages</div>${curveSvg}<table style="width:100%;font-size:13px;margin-top:6px">${[...H].reverse().slice(0,12).map(x=>`<tr><td>${dfr(x.date)}</td><td style="text-align:right"><b>${F(x.total)}</b></td></tr>`).join('')}</table>`}
@@ -1568,6 +1571,40 @@ window.coffreAddDenom=function(k){dsheet('Ajouter une valeur ('+k+')',`<label>Ty
 window.coffreAddDenomSave=function(k){let v=N(el('cd_v').value),t=el('cd_t').value;if(!(v>0))return toast('Valeur invalide');let c=cf(),slot=CUR[k]?'+'+k:k,x=c.cust[slot]=c.cust[slot]||{n:k,r:1,b:[],c:[]};x[t].push(v);save();closeD();coffreCur(k)};
 window.coffreNew=function(){dsheet('Nouvelle monnaie',`<label>Code (ex. GNF)<input id="cn_k" maxlength="6"></label><label>Nom<input id="cn_n"></label><label>1 unité = … F CFA<input id="cn_r" type="number" step="any" inputmode="decimal"></label><button class="go" onclick="coffreNewSave()">Créer</button>`)};
 window.coffreNewSave=function(){let k=el('cn_k').value.trim().toUpperCase(),n=el('cn_n').value.trim(),r=N(el('cn_r').value);if(!k||CUR[k]||cf().cust[k]||!(r>0))return toast('Code, nom et taux valides requis');cf().cust[k]={n:n||k,r,b:[],c:[]};cf().rates[k]=r;save();closeD();coffreCur(k)};
+
+/* ---------- coffre dans la saisie rapide ---------- */
+const cfApplied=()=>{let c=cf();c.applied=c.applied||{};return c.applied};
+function cfApply(m,sg){let c=cf(),o=c.cnt[m.cur]=c.cnt[m.cur]||{};for(let k in m.out||{})o[k]=Math.max(0,N(o[k])-sg*N(m.out[k]));for(let k in m.in||{})o[k]=N(o[k])+sg*N(m.in[k])}
+function cfReconcile(){if(!s.coffre||!s.coffre.applied)return;let A=s.coffre.applied,ids=new Set((s.money||[]).filter(x=>x.cof).map(x=>x.cof.id));for(let id of Object.keys(A))if(!ids.has(id)){cfApply(A[id],-1);delete A[id]}}
+{let sv=window.save;if(typeof sv==='function')window.save=function(){try{cfReconcile()}catch(e){}return sv.apply(this,arguments)}}
+function cfCtx(){let sh=document.getElementById('qsheet');if(!sh)return null;let a=acc();if(!a)return null;let g=sh.querySelector('button.go[onclick^="qSave"]');if(!g)return null;let kind=(g.getAttribute('onclick').match(/qSave\('([^']+)'/)||[])[1],V=id=>document.getElementById(id)?.value,S=[],amt=null,fee=0;
+ if(kind==='Dépense'){amt='q_a';S=[['q_k',-1]]}else if(kind==='Revenu'){amt='q_a';S=[['q_k',1]]}
+ else if(kind==='Transfert'){amt='qt_a';S=[['qt_f',-1],['qt_t',1]];fee='qt_x'}
+ else if(kind==='Créance'||kind==='Dette'){amt='qd_a';let out=(kind==='Créance')===(V('qd_m')==='new');S=[['qd_k',out?-1:1]]}
+ else return null;
+ let sides=S.filter(([id])=>V(id)===a.id).map(([id,d])=>({id,d}));if(sides.length!==1)return null;return{kind,amt,fee,side:sides[0],g}}
+function cfList(g,cur,only){let d=def(cur),st=cf().cnt[cur]||{},has=Object.values(st).some(q=>N(q)>0),fl=(t,A)=>only&&has?A.filter(v=>N(st[key(t,v)])>0):A;let r=(t,v)=>`<div class="cfd"><b>${V(v,3)}</b><input type="number" inputmode="numeric" min="0" placeholder="0" data-g="${g}" data-t="${t}" data-v="${v}"><small style="margin:0;text-align:right">en coffre : ${N(st[key(t,v)])}</small></div>`;return `<div class="cfg">Billets</div>${fl('b',d.b).map(v=>r('b',v)).join('')}<div class="cfg">Pièces</div>${fl('c',d.c).map(v=>r('c',v)).join('')}`}
+function cfRead(box){let P={},C={};box.querySelectorAll('input[data-g]').forEach(i=>{let q=Math.floor(N(i.value));if(q>0)((i.dataset.g==='p'?P:C))[key(i.dataset.t,i.dataset.v)]=q});return{P,C}}
+const sumQ=(cur,O)=>Object.entries(O).reduce((n,[k,q])=>n+N(k.split(':')[1])*q,0);
+function cfRefresh(){let sh=document.getElementById('qsheet'),old=document.getElementById('cfbox'),x=cfCtx();if(!x){old&&old.remove();return}
+ let sig=x.kind+'|'+x.side.id+'|'+x.side.d;if(old&&old.dataset.sig===sig)return;old&&old.remove();
+ let cur=cf().lastCur||'XOF',out=x.side.d<0,box=document.createElement('div');box.id='cfbox';box.className='cfq';box.dataset.sig=sig;
+ const build=()=>{box.innerHTML=`<div class="cfg" style="margin-top:0">💰 Coffre : billets et pièces ${out?'sortis':'entrés'}</div><select id="cfq_cur">${codes().map(k=>`<option value="${esc(k)}" ${k===cur?'selected':''}>${esc(k)} · ${esc(def(k).n)}</option>`).join('')}</select>${cfList('p',cur,out)}<details><summary>Monnaie rendue (${out?'rentrée dans':'sortie du'} coffre)</summary>${cfList('c',cur)}</details><small id="cfq_s"></small>`;upd()};
+ const upd=()=>{let {P,C}=cfRead(box),n=(sumQ(cur,P)-sumQ(cur,C)),r=rate(cur),f=n*r;box.querySelector('#cfq_s').innerHTML=Object.keys(P).length||Object.keys(C).length?`Net ${out?'sorti':'entré'} : <b>${V(n)} ${esc(cur)}</b> = <b>${F(f)}</b>`:'Saisissez les billets/pièces concernés (le montant se remplit tout seul).';
+  let a=document.getElementById(x.amt);if(a&&(Object.keys(P).length||Object.keys(C).length)){let fee=x.fee&&out?N(document.getElementById(x.fee)?.value):0,v=Math.round(f-fee);if(v>0&&(a.value===''||a.dataset.cfa===a.value)){a.value=v;a.dataset.cfa=String(v);a.dispatchEvent(new Event('input',{bubbles:true}))}}};
+ box.addEventListener('input',upd);box.addEventListener('change',e=>{if(e.target.id==='cfq_cur'){cur=e.target.value;cf().lastCur=cur;build()}});
+ build();x.g.before(box)}
+{let q=window.quickAdd;window.quickAdd=function(){let r=q.apply(this,arguments);let sh=document.getElementById('qsheet');if(sh){let go=()=>setTimeout(cfRefresh,0);sh.addEventListener('change',go);sh.addEventListener('input',e=>{if(!e.target.closest('#cfbox'))go()});go()}return r}}
+{let q=window.qSave;window.qSave=function(kind){let x=cfCtx(),box=document.getElementById('cfbox'),cof=null;
+ if(x&&box&&x.kind===kind){let cur=box.querySelector('#cfq_cur').value,{P,C}=cfRead(box),out=x.side.d<0,any=Object.keys(P).length||Object.keys(C).length;
+  if(!any){if(!confirm('Aucun billet ni pièce saisi pour le coffre. Enregistrer sans détail ?'))return}
+  else{let net=(sumQ(cur,P)-sumQ(cur,C))*rate(cur),amt=N(document.getElementById(x.amt)?.value)+(out&&x.fee?N(document.getElementById(x.fee)?.value):0);
+   if(Math.abs(net-amt)>1){let m='Le détail du coffre ('+F(net)+') ne correspond pas au montant ('+F(amt)+').';if(cur==='XOF'){return alert(m+' Vérifiez les billets, ou la monnaie rendue.')}if(!confirm(m+' Continuer ?'))return}
+   let st=cf().cnt[cur]||{},O=out?P:C;for(let k in O)if(O[k]>N(st[k])){if(!confirm('Le coffre ne contient pas assez de '+k.split(':')[1]+' '+cur+' (stock '+N(st[k])+'). Continuer ?'))return;break}
+   cof={id:crypto.randomUUID(),cur,out:out?P:C,in:out?C:P}}}
+ let n0=s.money.length,r=q.apply(this,arguments);
+ if(cof&&s.money.length>n0){s.money[n0].cof=cof;cfApply(cof,1);cfApplied()[cof.id]=cof;save()}
+ return r}}
 {let nav=el('topNav'),n=document.createElement('button');n.textContent='Coffre-fort (espèces)  ›';n.onclick=()=>{closeNav();coffre();scrollTo(0,0)};let p=[...nav.querySelectorAll('button')].find(x=>x.textContent.startsWith('Terrains et maisons'));p?p.after(n):nav.append(n)}
 })();
 </script>
