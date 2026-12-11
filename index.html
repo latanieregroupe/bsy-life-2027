@@ -35,7 +35,7 @@ function accountEdit(i){let a=i<0?{name:'',opening:0,reserved:0}:s.accounts[i];e
 function accountSave(i){let name=el('an').value.trim(),opening=Number(el('ao').value),reserved=Number(el('ar').value);if(!name||!Number.isFinite(opening)||!Number.isFinite(reserved)||reserved<0){alert('Vérifiez les champs');return}let a={id:i<0?'a'+Date.now():s.accounts[i].id,name,opening,reserved};if(i<0)s.accounts.push(a);else s.accounts[i]=a;save();financePage('accounts')}
 
 const modules=[['Spiritualité',['Coran']],['Anglais',['Anglais']],['Famille',['Famille']],['Santé / Sport',['Santé','Sport']],['Carrière',['Carrière','Leadership']],['Canada',['Canada']],['Patrimoine',['Patrimoine']],['Entrepreneuriat',['LTG']],['Omra',['Omra']],['Objectifs',[]]];
-function more(){el('view').innerHTML='<h2>Mon projet de vie</h2><div class="tiles">'+modules.map((m,i)=>`<button onclick="moduleView(${i})">${esc(m[0])}</button>`).join('')+'</div><div class="card"><button onclick="show(\'health\')">Mes mesures de poids</button> <button onclick="show(\'backup\')">Sauvegarde</button> <button onclick="pinSetup()">Code PIN</button> <button onclick="lockNow()">Verrouiller</button></div>'}
+function more(){el('view').innerHTML='<h2>Mon projet de vie</h2><div class="tiles">'+modules.map((m,i)=>`<button onclick="moduleView(${i})">${esc(m[0])}</button>`).join('')+'</div><div class="card"><button onclick="show(\'health\')">Mes mesures de poids</button> <button onclick="show(\'backup\')">Sauvegarde</button> <button onclick="pinSetup()">Mot de passe</button> <button onclick="lockNow()">Verrouiller</button></div>'}
 function moduleView(i){let m=modules[i],a=all().filter(x=>m[1].includes(x.t[2])),n=a.filter(x=>s.done[x.i]).length;s.goals=s.goals||{};let g=s.goals[i]||[];el('view').innerHTML=`<button onclick="more()">‹ Modules</button><h2>${esc(m[0])}</h2>${moduleTrend(a,i)}<div class="card">${n}/${a.length} actions réalisées<progress max="${Math.max(1,a.length)}" value="${n}"></progress></div><div class="card"><b>Objectifs et jalons personnels</b>${g.map((x,j)=>`<div class="goalrow"><label><input type="checkbox" ${x.done?'checked':''} onchange="s.goals[${i}][${j}].done=this.checked;save();moduleView(${i})"> ${esc(x.text)} <small>${esc(x.date)}</small></label>${editMenu(`editGoal(${i},${j})`,`removeGoal(${i},${j})`)}</div>`).join('')}<label>Nouvel objectif<input id="gt"></label><label>Échéance<input type="date" id="gd" value="${date}"></label><button onclick="addGoal(${i})">Ajouter</button></div><h2>Prochaines actions</h2>`+a.filter(x=>!s.done[x.i]&&x.t[0]>=date).sort((x,y)=>x.t[0].localeCompare(y.t[0])||x.t[1].localeCompare(y.t[1])).slice(0,20).map(({t,i})=>`<div class="card"><small>${esc(t[0])} · ${esc(t[1])} · ${duration(t)} min</small><p>${esc(t[3])}</p>${editMenu(`edit(${i})`,`removeTask(${i})`)}</div>`).join('')}
 function addGoal(i){let t=el('gt').value.trim();if(!t)return;s.goals[i]=s.goals[i]||[];s.goals[i].push({text:t,date:el('gd').value,done:false});save();moduleView(i)}
 function budgetView(){initMoney();s.budgets=s.budgets||{};let month=date.slice(0,7),b=s.budgets[month]||{},rows=s.categories['Dépense'];el('view').innerHTML=`<button onclick="show('money')">‹ Finances</button><h2>Budget mensuel</h2>${budgetTrend(month)}${budgetSummary(month)}<label>Mois<input type="month" value="${month}" onchange="date=this.value+'-01';budgetView()"></label>`+rows.map((c,i)=>{let actual=s.money.filter(x=>x.type==='Dépense'&&x.category===c&&x.date.startsWith(month)).reduce((n,x)=>n+Number(x.amount),0);return `<div class="card"><b>${esc(c)}</b><p>Réalisé : ${fmt(actual)}</p><label>Budget FCFA<input type="number" min="0" value="${Number(b[c])||0}" onchange="setBudget(${i},this.value)"></label><small>Écart disponible : ${fmt((Number(b[c])||0)-actual)}</small></div>`}).join('')}
@@ -53,8 +53,8 @@ function addDue(i){let o=obligations()[i],d=el('sd').value,n=Number(el('sa').val
 function payDebt(i){let o=obligations()[i],n=Number(el('pa').value),d=el('pd').value,k=el('pc').value;if(!d||d<o.start||!k||!Number.isFinite(n)||n<=0||n>remaining(o))return alert('Montant ou date invalide.');if(o.kind==='Dette'&&n>balances()[k]&&!confirm('Solde insuffisant. Continuer ?'))return;s.money.push({date:d,account:k,amount:n,type:o.kind==='Dette'?'Remboursement dette':'Encaissement créance',category:'Principal',label:o.first+' '+o.last,debtId:o.id});save();debtDetail(i)}
 function dueToday(){let rows=[];for(let [i,o] of obligations().entries()){let p=paid(o),cum=0;for(let e of (o.schedule.length?o.schedule:[{date:o.due,amount:o.amount}])){cum+=e.amount;let r=Math.max(0,Math.min(e.amount,cum-p));if(r&&e.date&&e.date<=date)rows.push(`<div class="card"><small>${esc(e.date)} · ${esc(o.kind)}</small><p>${esc(o.first)} ${esc(o.last)} · ${fmt(r)}</p><button onclick="debtDetail(${i})">Voir échéance</button></div>`)}}return rows.length?'<h2>Échéances financières</h2>'+rows.join(''):''}
 async function pinHash(pin,salt){let k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);let b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:new TextEncoder().encode(salt),iterations:210000,hash:'SHA-256'},k,256);return Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('')}
-function pinSetup(){if(!crypto.subtle)return alert('Ouvrez l’application via HTTPS.');let old=localStorage.getItem('bsy-pin-v14');el('view').innerHTML=`<h2>Code PIN</h2>${old?'<label>Code actuel<input id="oldPin" type="password" inputmode="numeric" maxlength="6"></label>':''}<label>Nouveau code<input id="newPin" type="password" inputmode="numeric" maxlength="6"></label><label>Confirmer<input id="confirmPin" type="password" inputmode="numeric" maxlength="6"></label><button onclick="savePin()">Enregistrer et verrouiller</button><p id="setupError"></p>`}async function savePin(){let err=el('setupError');try{let old=JSON.parse(localStorage.getItem('bsy-pin-v14')||'null'),p=el('newPin').value;if(old&&await pinHash(el('oldPin').value,old.salt)!==old.hash)throw Error('Code actuel incorrect');if(!/^\d{6}$/.test(p)||p!==el('confirmPin').value)throw Error('Saisissez deux codes identiques à six chiffres');let salt=crypto.randomUUID(),hash=await pinHash(p,salt);localStorage.setItem('bsy-pin-v14',JSON.stringify({salt,hash}));show('day');lockNow()}catch(e){err.textContent=e.message||'Impossible d’enregistrer le code'}}
-let lastActivity=Date.now(),locked=false;function lockNow(){if(!localStorage.getItem('bsy-pin-v14'))return alert('Configurez votre code dans Paramètres / Code PIN.');if(locked)return;locked=true;let x=document.createElement('div');x.id='pinOverlay';x.style='position:fixed;inset:0;z-index:9999;background:#153d32;color:white;display:grid;place-items:center;padding:24px';x.innerHTML='<div style="width:100%;max-width:340px;text-align:center"><h1>BSY LIFE 2027</h1><p>Code personnel</p><input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="color:#153d32"><p><button onclick="unlockPin()" style="color:#153d32">Déverrouiller</button></p><p id="pinError"></p></div>';document.body.append(x);document.querySelector('main').hidden=true;closeNav()}
+function pinSetup(){if(!crypto.subtle)return alert('Ouvrez l’application via HTTPS.');let old=localStorage.getItem('bsy-pin-v14');el('view').innerHTML=`<h2>Mot de passe</h2>${old?'<label>Code actuel<input id="oldPin" type="password" inputmode="numeric" maxlength="6"></label>':''}<label>Nouveau code<input id="newPin" type="password" inputmode="numeric" maxlength="6"></label><label>Confirmer<input id="confirmPin" type="password" inputmode="numeric" maxlength="6"></label><button onclick="savePin()">Enregistrer et verrouiller</button><p id="setupError"></p>`}async function savePin(){let err=el('setupError');try{let old=JSON.parse(localStorage.getItem('bsy-pin-v14')||'null'),p=el('newPin').value;if(old&&await pinHash(el('oldPin').value,old.salt)!==old.hash)throw Error('Code actuel incorrect');if(!/^\d{6}$/.test(p)||p!==el('confirmPin').value)throw Error('Saisissez deux codes identiques à six chiffres');let salt=crypto.randomUUID(),hash=await pinHash(p,salt);localStorage.setItem('bsy-pin-v14',JSON.stringify({salt,hash}));show('day');lockNow()}catch(e){err.textContent=e.message||'Impossible d’enregistrer le code'}}
+let lastActivity=Date.now(),locked=false;function lockNow(){if(!localStorage.getItem('bsy-pin-v14'))return alert('Configurez votre code dans Paramètres / Mot de passe.');if(locked)return;locked=true;let x=document.createElement('div');x.id='pinOverlay';x.style='position:fixed;inset:0;z-index:9999;background:#153d32;color:white;display:grid;place-items:center;padding:24px';x.innerHTML='<div style="width:100%;max-width:340px;text-align:center"><h1>BSY LIFE 2027</h1><p>Code personnel</p><input id="pinInput" type="password" inputmode="numeric" maxlength="6" autocomplete="off" style="color:#153d32"><p><button onclick="unlockPin()" style="color:#153d32">Déverrouiller</button></p><p id="pinError"></p></div>';document.body.append(x);document.querySelector('main').hidden=true;closeNav()}
 let tries=0,waitUntil=0;async function unlockPin(){if(Date.now()<waitUntil)return;let o=JSON.parse(localStorage.getItem('bsy-pin-v14'));if(await pinHash(el('pinInput').value,o.salt)===o.hash){el('pinOverlay').remove();document.querySelector('main').hidden=false;closeNav();locked=false;tries=0;lastActivity=Date.now()}else{tries++;if(tries%5===0)waitUntil=Date.now()+30000;el('pinError').textContent=Date.now()<waitUntil?'Réessayez dans 30 secondes.':'Code incorrect';el('pinInput').value=''}}
 for(let e of ['pointerdown','keydown','touchstart'])document.addEventListener(e,()=>{if(!locked)lastActivity=Date.now()},{passive:true});setInterval(()=>{if(!locked&&localStorage.getItem('bsy-pin-v14')&&Date.now()-lastActivity>=(s.settings?.lockMin||10)*60000)lockNow()},1000);
 
@@ -111,7 +111,7 @@ if(el('view')?.children.length){signatureApply(page);if(page==='day')quickHomeBu
 
 function v2Search(kind){let v=el('view'),rows=Array.from(v.querySelectorAll(kind==='history'?'.foldbody > .card':'.task'));if(!rows.length)return;let panel=document.createElement('div');panel.className='v2search';panel.innerHTML=`<label for="v2q">${kind==='history'?'Rechercher une opération':'Rechercher une action'}</label><input id="v2q" type="search" placeholder="Rechercher…" autocomplete="off"><select id="v2filter" aria-label="Filtrer">${(kind==='history'?['Tous les types','Dépense','Revenu','Transfert','Prêt accordé','Emprunt reçu','Encaissement créance','Remboursement dette']:['Toutes les actions','À faire','Terminées']).map(x=>`<option>${x}</option>`).join('')}</select><small id="v2count"></small>`;let anchor=kind==='history'?v.querySelector('.primaryAction'):v.querySelector('.row');if(!anchor)return;anchor.after(panel);let normalize=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');let filter=()=>{let q=normalize(el('v2q').value),f=el('v2filter').value,active=q||el('v2filter').selectedIndex;let n=0;rows.forEach(r=>{let match=normalize(r.textContent).includes(q)&&(el('v2filter').selectedIndex===0||(kind==='history'?r.querySelector('small')?.textContent.split(' · ')[1]===f:(!!r.querySelector('input[type=checkbox]')?.checked)===(f==='Terminées')));r.classList.toggle('v2hide',!match);if(match)n++});v.querySelectorAll('.fold').forEach(d=>{let subset=rows.filter(r=>d.contains(r));if(subset.length){d.classList.toggle('v2hide',subset.every(r=>r.classList.contains('v2hide')));if(active&&subset.some(r=>!r.classList.contains('v2hide')))d.open=true}});el('v2count').textContent=n+' / '+rows.length+' résultats'};el('v2q').oninput=filter;el('v2filter').onchange=filter;filter()}
 function v2Home(){let v=el('view'),r=document.createElement('div');r.className='v2tools';r.innerHTML='<button onclick="date=new Date().toLocaleDateString(\'sv-SE\');show(\'day\')">Aujourd’hui</button><button onclick="edit(-1)">＋ Action</button><button onclick="show(\'money\')">Finances ›</button>';v.prepend(r);v2Search('day')}
-const v2show=show;show=function(p){v2show(p);if(p==='day')v2Home();if(p==='backup'){let c=document.createElement('div');c.className='card v2notice';c.textContent='Sauvegarde privée : le fichier JSON contient vos données personnelles. Ne le publiez jamais sur GitHub. Le code PIN protège l’interface, mais ne chiffre pas les données locales.';el('view').append(c)}};
+const v2show=show;show=function(p){v2show(p);if(p==='day')v2Home();if(p==='backup'){let c=document.createElement('div');c.className='card v2notice';c.textContent='Sauvegarde privée : le fichier JSON contient vos données personnelles. Ne le publiez jamais sur GitHub. Le mot de passe protège l’interface, mais ne chiffre pas les données locales.';el('view').append(c)}};
 const v2finance=financePage;financePage=function(k){v2finance(k);if(k==='history')v2Search('history');if(k==='new'&&el('md'))el('md').value=new Date().toLocaleDateString('sv-SE');if(k==='new')budgetHint();window.scrollTo(0,0)};
 if(page==='day'&&!locked)v2Home();
 const realToday=()=>new Date().toLocaleDateString('sv-SE');
@@ -152,10 +152,10 @@ const assetExtras=extras;extras=function(){assetExtras();let b=document.createEl
 function admin(){return s.admin||(s.admin={primary:'#153d32',accent:'#dfc17e',font:16,private:false,locks:{},domains:[],workStart:'08:00',workEnd:'17:00',sleepStart:'22:00',sleepEnd:'06:00',revealSeconds:60})}
 function domainOptions(current){return [...new Set([current,...admin().domains,...all().map(x=>x.t[2]),'Personnel','Famille','Santé','Finances','Carrière'])].filter(Boolean).map(x=>`<option ${x===current?'selected':''}>${esc(x)}</option>`).join('')}
 function applyAdmin(){let a=admin();document.documentElement.style.setProperty('--bsy-primary',a.primary);document.documentElement.style.setProperty('--bsy-accent',a.accent);document.body.style.fontSize=a.font+'px';document.documentElement.classList.toggle('bsy-private',a.private&&!window.bsyReveal)}
-async function adminAuth(){let raw=localStorage.getItem('bsy-pin-v14');if(!raw){alert('Configurez d’abord votre code PIN dans Paramètres.');pinSetup();return false}let p=prompt('Code PIN personnel');if(p===null)return false;try{let o=JSON.parse(raw);if(await pinHash(p,o.salt)===o.hash)return true}catch(e){}alert('Code incorrect');return false}
+async function adminAuth(){let raw=localStorage.getItem('bsy-pin-v14');if(!raw){alert('Configurez d’abord votre mot de passe dans Paramètres.');pinSetup();return false}let p=prompt('Code PIN personnel');if(p===null)return false;try{let o=JSON.parse(raw);if(await pinHash(p,o.salt)===o.hash)return true}catch(e){}alert('Code incorrect');return false}
 let revealTimer;async function privacyToggle(){let a=admin();if(a.private&&!window.bsyReveal){if(!await adminAuth())return;window.bsyReveal=true;clearTimeout(revealTimer);revealTimer=setTimeout(hidePrivate,a.revealSeconds*1000)}else{a.private=true;window.bsyReveal=false;save()}applyAdmin();show('day')}
 function hidePrivate(){if(!admin().private)return;window.bsyReveal=false;applyAdmin();show('day')}
-function adminView(){let a=admin();initMoney();el('view').innerHTML=`<h2>Centre d’administration</h2><div class="card"><h3>Apparence</h3><label>Couleur principale<input id="aprim" type="color" value="${esc(a.primary)}"></label><label>Accent<input id="aacc" type="color" value="${esc(a.accent)}"></label><label>Taille du texte<input id="afont" type="number" min="12" max="24" value="${a.font}"></label><button onclick="adminAppearance()">Appliquer</button> <button onclick="darkToggle();adminView()">Mode clair / sombre</button></div><div class="card"><h3>Confidentialité</h3><button onclick="privacyToggle()">${a.private?'Afficher temporairement':'Masquer les montants'}</button> <button onclick="privacyOff()">Désactiver le masquage</button><label>Durée d’affichage (secondes)<input type="number" min="15" max="600" value="${a.revealSeconds}" onchange="admin().revealSeconds=Math.max(15,Math.min(600,Number(this.value)||60));save()"></label><button onclick="pinSetup()">Configurer le PIN</button></div><div class="card"><h3>Référentiels</h3><label>Domaines existants<select>${domainOptions('')}</select></label><button onclick="addDomain()">+ Domaine</button>${['Dépense','Revenu'].map(t=>`<label>${t}<select>${s.categories[t].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button onclick="adminCategory('${t}')">+ Famille</button>`).join('')}</div><div class="card"><h3>Protection globale des opérations</h3>${['add','edit','delete'].map((k,i)=>`<label><input type="checkbox" ${a.locks[k]?'checked':''} onchange="changeLock('${k}',this.checked)"> Bloquer ${['les ajouts','les modifications','les suppressions'][i]}</label>`).join('')}<small>Protection des commandes recensées dans cette version, pas un chiffrement.</small></div><div class="card"><h3>Horaires de référence</h3>${[['workStart','Début travail'],['workEnd','Fin travail'],['sleepStart','Début sommeil'],['sleepEnd','Fin sommeil']].map(([k,l])=>`<label>${l}<input type="time" value="${esc(a[k])}" onchange="admin()['${k}']=this.value;save()"></label>`).join('')}</div><button onclick="exportCenter()">Centre d’exportation</button>`}
+function adminView(){let a=admin();initMoney();el('view').innerHTML=`<h2>Centre d’administration</h2><div class="card"><h3>Apparence</h3><label>Couleur principale<input id="aprim" type="color" value="${esc(a.primary)}"></label><label>Accent<input id="aacc" type="color" value="${esc(a.accent)}"></label><label>Taille du texte<input id="afont" type="number" min="12" max="24" value="${a.font}"></label><button onclick="adminAppearance()">Appliquer</button> <button onclick="darkToggle();adminView()">Mode clair / sombre</button></div><div class="card"><h3>Confidentialité</h3><button onclick="privacyToggle()">${a.private?'Afficher temporairement':'Masquer les montants'}</button> <button onclick="privacyOff()">Désactiver le masquage</button><label>Durée d’affichage (secondes)<input type="number" min="15" max="600" value="${a.revealSeconds}" onchange="admin().revealSeconds=Math.max(15,Math.min(600,Number(this.value)||60));save()"></label><button onclick="pinSetup()">Configurer le mot de passe</button></div><div class="card"><h3>Référentiels</h3><label>Domaines existants<select>${domainOptions('')}</select></label><button onclick="addDomain()">+ Domaine</button>${['Dépense','Revenu'].map(t=>`<label>${t}<select>${s.categories[t].map(c=>`<option>${esc(c)}</option>`).join('')}</select></label><button onclick="adminCategory('${t}')">+ Famille</button>`).join('')}</div><div class="card"><h3>Protection globale des opérations</h3>${['add','edit','delete'].map((k,i)=>`<label><input type="checkbox" ${a.locks[k]?'checked':''} onchange="changeLock('${k}',this.checked)"> Bloquer ${['les ajouts','les modifications','les suppressions'][i]}</label>`).join('')}<small>Protection des commandes recensées dans cette version, pas un chiffrement.</small></div><div class="card"><h3>Horaires de référence</h3>${[['workStart','Début travail'],['workEnd','Fin travail'],['sleepStart','Début sommeil'],['sleepEnd','Fin sommeil']].map(([k,l])=>`<label>${l}<input type="time" value="${esc(a[k])}" onchange="admin()['${k}']=this.value;save()"></label>`).join('')}</div><button onclick="exportCenter()">Centre d’exportation</button>`}
 function adminAppearance(){let a=admin();a.primary=el('aprim').value;a.accent=el('aacc').value;a.font=Math.max(12,Math.min(24,Number(el('afont').value)||16));save();applyAdmin()}
 async function privacyOff(){if(await adminAuth()){admin().private=false;window.bsyReveal=false;save();applyAdmin();adminView()}}
 async function changeLock(k,v){if(!v&&!await adminAuth()){adminView();return}admin().locks[k]=v;save();adminView()}
@@ -221,7 +221,7 @@ const v5extras=extras;extras=function(){v5extras();let g=el('view').querySelecto
 const v5zakat=zakatView;zakatView=function(){v5zakat();let b=document.createElement('button');b.textContent='Préremplir trésorerie et créances (à vérifier)';b.onclick=()=>{initMoney();el('za').value=Math.max(0,Object.values(balances()).reduce((a,b)=>a+b,0)+obligations().filter(o=>o.kind==='Créance').reduce((n,o)=>n+remaining(o),0));el('zd').value=0};el('view').append(b)};
 // Privacy: conceal entire content, including charts and input values, until PIN reveal.
 const v5apply=applyAdmin;applyAdmin=function(){v5apply();document.documentElement.classList.toggle('v5conceal',admin().private&&!window.bsyReveal)};
-let shield=document.createElement('div');shield.id='v5shield';shield.innerHTML='<div class="card"><h2>Mode confidentialité</h2><p>Les informations personnelles sont masquées.</p><button onclick="privacyToggle()">Afficher avec le PIN</button></div>';el('view').after(shield);
+let shield=document.createElement('div');shield.id='v5shield';shield.innerHTML='<div class="card"><h2>Mode confidentialité</h2><p>Les informations personnelles sont masquées.</p><button onclick="privacyToggle()">Afficher avec le mot de passe</button></div>';el('view').after(shield);
 // Guard inline mutations that previously bypassed command wrappers.
 document.addEventListener('change',e=>{if(admin().locks.edit&&e.target.matches('.task input[type=checkbox]')){e.stopImmediatePropagation();e.target.checked=!e.target.checked;alert('Modification verrouillée')}},true);
 document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;let code=b.getAttribute('onclick')||'';if(admin().locks.add&&/s\.weight\.push|s\.categories.*\.push/.test(code)){e.stopImmediatePropagation();alert('Ajout verrouillé')}},true);
@@ -1044,6 +1044,216 @@ window.HW=[
 {id:'short',label:'Raccourcis',d:'Vos boutons préférés (réglables)',f:()=>{let K=Sg('shortcuts',['jour','semaine','rapport','transfert']),L=SC.filter(x=>K.includes(x[0]));return card('short','Raccourcis',L.length?`<div class="sc">${L.map(x=>`<button onclick="event.stopPropagation();${x[2]}">${x[1]}</button>`).join('')}</div>`:'<small>Choisissez vos raccourcis dans Paramètres › Accueil.</small>')}},
 {id:'note',label:'Pense-bête',d:'Un texte à vous, modifiable dans les paramètres',f:()=>card('note','Pense-bête',Sg('note','')?`<div class="note">${esc(Sg('note',''))}</div>`:'<small>Écrivez votre texte dans Paramètres › Accueil › Pense-bête.</small>',"settingsHub('home')")}];
 window.homeWidgets=function(){let v=el('view');if(!v)return;for(let id of Sg('homeW',[])){let w=HW.find(x=>x.id===id);if(!w)continue;try{v.insertAdjacentHTML('beforeend',w.f())}catch(e){}}};
+})();
+</script>
+
+<style>
+#topNav{display:none!important}
+.quickMoney{display:none!important}
+#view:has(.quickMoney){padding-bottom:0!important}
+/* --- fenêtre mot de passe --- */
+#apass{position:fixed;inset:0;z-index:10000;background:#000a;display:grid;place-items:center;padding:20px;overflow:auto}
+#apass .card{width:100%;max-width:340px;margin:0}
+#apass .apm{min-height:20px;margin:6px 0;font-size:13px;color:#8a6a1f}
+#apass .apm.er{color:#b3261e;font-weight:700}
+#apass .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#apass.sh .card{animation:apsh .3s}
+@keyframes apsh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+span.pw{position:relative;display:block}
+span.pw>input{padding-right:46px!important;width:100%;box-sizing:border-box}
+span.pw>button.eye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:42px;height:38px;min-height:0;padding:0;border:0;background:transparent;color:inherit;font-size:19px;line-height:1;opacity:.75}
+/* --- page menu --- */
+.mnh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mnh h2{margin:6px 0}
+.mnh button{padding:8px 12px;font-size:13px}
+.mns{width:100%;box-sizing:border-box;margin:6px 0 10px;font-size:16px}
+.mnfam{background:#fff;border:1px solid var(--line);border-radius:16px;margin:8px 0;overflow:hidden}
+html[data-theme=dark] .mnfam{background:#1d2b27;border-color:#33463f}
+.mnft{width:100%;display:flex;align-items:center;gap:11px;border:0;background:transparent;padding:14px;text-align:left;color:var(--ink);font-size:16px;min-height:52px}
+html[data-theme=dark] .mnft{color:#eaf2ee}
+.mnft b{flex:1;font-weight:700}
+.mnft small{color:var(--mut)}
+.mnft i{font-style:normal;transition:transform .2s;color:var(--mut);font-size:20px}
+.mnfam.open>.mnft i,.mnsub.open>.mnft i{transform:rotate(90deg)}
+.mni{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--card2,#edf4ef);font-size:18px;flex:none}
+html[data-theme=dark] .mni{background:#2a3d37}
+.mnfb{display:none;padding:0 8px 10px}
+.mnfam.open>.mnfb{display:block}
+.mnsub{margin:4px 0;border-left:3px solid #dfc17e;border-radius:8px}
+.mnsub>.mnft{padding:10px 10px;min-height:44px;font-size:15px}
+.mnsub>.mnfb{padding:0 0 4px 8px}
+.mnsub.open>.mnfb{display:block}
+.mnr{display:flex;align-items:center}
+.mnb{flex:1;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:transparent;padding:10px 8px;min-height:46px;color:var(--ink);font-size:15px}
+html[data-theme=dark] .mnb{color:#eaf2ee}
+.mnb small{display:block;color:var(--mut);font-size:11px}
+.mnb .t{flex:1}
+.mnf{border:0;background:transparent;font-size:22px;width:44px;min-height:44px;color:#b28b43}
+.mnrs{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 6px;margin:8px 0}
+html[data-theme=dark] .mnrs{background:#1d2b27;border-color:#33463f}
+.mnsec{font-size:12px;font-weight:700;letter-spacing:.05em;color:var(--mut);margin:14px 4px 2px;text-transform:uppercase}
+.mnres{display:flex;gap:10px;align-items:center;width:100%;border:1px solid #b28b43;background:#fffbf0;color:#153d32;border-radius:14px;padding:11px 14px;margin:6px 0;text-align:left;min-height:48px}
+html[data-theme=dark] .mnres{background:#2a2a1c;color:#f3e4b8}
+.mned{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 8px 8px 52px}
+.mned button,.mned select{min-height:34px;padding:4px 9px;font-size:13px;width:auto}
+.mned select{max-width:190px}
+.mnhd{opacity:.5}
+.mntb{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.mntb button{min-height:36px;padding:6px 10px;font-size:13px;width:auto}
+/* --- fil d'Ariane --- */
+#crumb{display:flex;align-items:center;gap:10px;margin:0 0 8px;padding:6px 2px}
+#crumb[hidden]{display:none}
+#crumb button{flex:none;padding:7px 12px;font-size:14px;min-height:36px;width:auto}
+#crumb .cr{font-size:12px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* --- liste déroulante de saisie rapide + clavier --- */
+.qsel{margin:4px 0 8px}
+.qsel select{font-size:17px;font-weight:700;min-height:48px}
+#qsheet .qbody,#dsheet .qbody{bottom:var(--kb,0px)!important;max-height:min(88vh,calc(var(--vvh,100vh) - 14px))!important;scroll-padding-bottom:90px}
+</style>
+<script>
+(()=>{
+/* ============ 1. FENÊTRE MOT DE PASSE ============ */
+let fails=0,wait=0,quiet=0;
+document.addEventListener('click',e=>{if(Date.now()<quiet){e.stopPropagation();e.preventDefault()}},true);
+window.askPass=function(t,verify){return new Promise(res=>{
+  if(document.getElementById('apass'))return res(null);
+  let o=document.createElement('div');o.id='apass';
+  o.innerHTML=`<form class="card" autocomplete="off" novalidate><b>${t}</b><span class="pw" style="margin-top:10px"><input type="password" name="k${Math.random().toString(36).slice(2)}" autocomplete="new-password" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" readonly aria-label="${t}"><button type="button" class="eye" aria-label="Afficher le mot de passe">👁</button></span><p class="apm" role="alert" aria-live="polite"></p><div class="row"><button type="submit" class="go">Valider</button><button type="button" class="cn">Annuler</button></div></form>`;
+  document.body.append(o);
+  let f=o.querySelector('form'),i=o.querySelector('input'),m=o.querySelector('.apm'),ok=o.querySelector('.go'),eye=o.querySelector('.eye'),busy=false;
+  let say=(x,er)=>{m.textContent=x;m.className='apm'+(er?' er':'')};
+  let done=v=>{i.value='';i.type='password';i.blur();document.activeElement?.blur?.();quiet=Date.now()+500;o.remove();res(v)};
+  setTimeout(()=>{i.removeAttribute('readonly');i.focus()},60);
+  eye.onclick=()=>{let show=i.type==='password';i.type=show?'text':'password';eye.textContent=show?'🙈':'👁';eye.setAttribute('aria-label',show?'Masquer le mot de passe':'Afficher le mot de passe');i.focus()};
+  o.querySelector('.cn').onclick=()=>done(null);
+  o.addEventListener('keydown',e=>{if(e.key==='Escape')done(null)});
+  f.onsubmit=async e=>{e.preventDefault();if(busy)return;
+    if(Date.now()<wait){say('Trop d’essais. Patientez '+Math.ceil((wait-Date.now())/1000)+' s.',true);return}
+    let v=i.value;if(!v){say('Saisissez votre mot de passe.',true);i.focus();return}
+    busy=true;ok.disabled=true;say('Vérification…');let good=true;
+    if(verify){try{good=await verify(v)}catch(x){good=false}}
+    busy=false;ok.disabled=false;
+    if(good){fails=0;done(v);return}
+    fails++;if(fails>=5)wait=Date.now()+Math.min(2**(fails-5)*5,300)*1000;
+    i.value='';i.type='password';eye.textContent='👁';say('Mot de passe incorrect. Réessayez.',true);o.classList.remove('sh');void o.offsetWidth;o.classList.add('sh');i.focus()};
+})};
+window.adminAuth=async function(){let raw=localStorage.getItem('bsy-pin-v14');if(!raw)return false;let o;try{o=JSON.parse(raw)}catch(e){return false}
+  let p=await askPass('Mot de passe',async v=>(await pinHash(v,o.salt))===o.hash);return p!==null};
+/* ma = bouton œil sur tous les champs mot de passe */
+function eyeify(r){for(let i of r.querySelectorAll?r.querySelectorAll('input[type=password]:not([data-eye])'):[]){
+  if(i.closest('#apass')||i.closest('#pinOverlay')?.querySelector('#vshow'))continue;
+  i.dataset.eye=1;i.setAttribute('autocomplete','new-password');i.setAttribute('autocapitalize','off');i.setAttribute('autocorrect','off');i.spellcheck=false;
+  let w=document.createElement('span');w.className='pw';i.before(w);w.append(i);
+  let b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁';b.setAttribute('aria-label','Afficher le mot de passe');
+  b.onclick=()=>{let sh=i.type==='password';i.type=sh?'text':'password';b.textContent=sh?'🙈':'👁'};w.append(b)}}
+new MutationObserver(ms=>{for(let m of ms)for(let n of m.addedNodes)if(n.nodeType===1)eyeify(n)}).observe(document.body,{childList:true,subtree:true});eyeify(document);
+{let c=window.chgPass;window.chgPass=async function(){let r=await c.apply(this,arguments);for(let id of['o1','o2','o3']){let x=el(id);if(x){x.value='';x.type='password'}}document.activeElement?.blur?.();return r}}
+{let e0=window.enter;if(e0)window.enter=function(){document.activeElement?.blur?.();let x=el('pinInput');if(x)x.value='';return e0.apply(this,arguments)}}
+
+/* ============ 2. PAGE MENU HIÉRARCHIQUE ============ */
+const ICO={'Accueil':'🏠','Ma journée':'☀️','Planning':'🗓️','Temps libre':'🕓','Finances':'💳','Budget mensuel':'📅','Budget des actions':'🎯','Analyse des actions':'🔎','Rapport mensuel':'📄','Vue semaine':'🗓️','Échéances et rappels':'⏰','À régulariser':'🧾','Prévisions financières':'📈','Créances et dettes':'🤝','Zakat':'🌙','Spiritualité':'🕌','Anglais':'🔤','Famille':'👨‍👩‍👧','Santé / Sport':'🏃','Carrière':'💼','Canada':'🍁','Patrimoine':'🏦','Entrepreneuriat':'🚀','Omra':'🕋','Objectifs':'🎯','Mesures de poids':'⚖️','Suivi santé':'❤️','Habitudes':'🔁','Bilan':'📊','Vision 360°':'🔭','Cockpit 360°':'🧭','Relations entre modules':'🕸️','Objectifs stratégiques':'🏁','Risques personnels':'⚠️','Journal personnel':'📓','Boîte à idées':'💡','Paramètres':'⚙️','Mot de passe':'🔑','Questions automatiques':'❓','Sauvegarde':'💾','Confidentialité':'🕶️','Centre d’exportation':'📤','Mes outils · V5':'🧰','Verrouiller':'🔒','Centre de paramètres':'⚙️'};
+const NM={'Spiritualité@journal':'Journal spirituel','Famille@journal':'Journal familial'};
+const DEF=()=>[
+ {id:'pil',n:'Pilotage personnel',ic:'🧭',subs:[{id:'pil0',n:'',items:['Accueil','Ma journée','Objectifs','Objectifs stratégiques','Vision 360°','Cockpit 360°','Bilan']}]},
+ {id:'pla',n:'Planning et organisation',ic:'🗓️',subs:[{id:'pla0',n:'',items:['Planning','Vue semaine','Temps libre','Habitudes','Échéances et rappels']}]},
+ {id:'fin',n:'Finances et trésorerie',ic:'💰',subs:[{id:'fin1',n:'Au quotidien',ic:'💳',items:['Finances','Budget mensuel','Budget des actions','À régulariser']},{id:'fin2',n:'Dettes et créances',ic:'🤝',items:['Créances et dettes']},{id:'fin3',n:'Prévisions et analyses',ic:'📈',items:['Prévisions financières','Analyse des actions','Rapport mensuel']}]},
+ {id:'pat',n:'Patrimoine et investissements',ic:'🏦',subs:[{id:'pat0',n:'',items:['Patrimoine','Entrepreneuriat']}]},
+ {id:'fam',n:'Famille et maison',ic:'🏡',subs:[{id:'fam0',n:'',items:['Famille']}]},
+ {id:'san',n:'Santé et sport',ic:'💪',subs:[{id:'san0',n:'',items:['Santé / Sport','Mesures de poids','Suivi santé']}]},
+ {id:'spi',n:'Spiritualité',ic:'🕌',subs:[{id:'spi1',n:'Pratique religieuse',ic:'🤲',items:['Spiritualité','Omra']},{id:'spi2',n:'Zakat et dons',ic:'🌙',items:['Zakat']}]},
+ {id:'car',n:'Carrière et formation',ic:'🎓',subs:[{id:'car0',n:'',items:['Carrière','Anglais','Canada']}]},
+ {id:'ctl',n:'Contrôle et risques',ic:'🛡️',subs:[{id:'ctl0',n:'',items:['Risques personnels','Relations entre modules','Questions automatiques']}]},
+ {id:'ass',n:'Assistant personnel',ic:'🤖',subs:[{id:'ass0',n:'',items:['Journal personnel','Boîte à idées','Spiritualité@journal','Famille@journal']}]},
+ {id:'rap',n:'Rapports et exports',ic:'📊',subs:[{id:'rap0',n:'',items:['Centre d’exportation','Mes outils · V5']}]},
+ {id:'par',n:'Paramètres et sécurité',ic:'⚙️',subs:[{id:'par0',n:'',items:['Paramètres','Mot de passe','Sauvegarde','Confidentialité','Verrouiller']}]}];
+const Sg=(k,d)=>{let v=(s.settings||{})[k];return v===undefined?d:v};
+const lbl=n=>n.textContent.replace(/›/g,'').replace(/^[^\p{L}]+/u,'').trim();
+let mx={f:'',s:''},mEdit=false,mQ='',launching=false,crumbOn=false;
+const norm=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const cfg=()=>{let c=Sg('menuCfg',null);return Array.isArray(c)&&c.length?c:DEF()};
+const saveCfg=c=>{s.settings=s.settings||{};s.settings.menuCfg=c;save()};
+const SS=()=>{s.settings=s.settings||{};return s.settings};
+function entries(){let L={},g='',nav=el('topNav');for(let n of nav.children){if(n.classList.contains('grp')){g=n.textContent.trim().toLowerCase();continue}if(n.tagName!=='BUTTON')continue;let l=lbl(n);if(!l)continue;let k=l;if(L[k]){k=l+'@'+(g.startsWith('journal')?'journal':g);if(L[k])continue}L[k]={k,l,b:n,n:NM[k]||l}}return L}
+const eName=(E,k)=>(E[k]?.n)||k;
+const eIcon=k=>ICO[k]||ICO[k.split('@')[0]]||'▫️';
+function fullTree(E){let c=cfg(),placed=new Set();for(let f of c)for(let sb of f.subs)sb.items=sb.items.filter(k=>E[k]);for(let f of c)for(let sb of f.subs)sb.items.forEach(k=>placed.add(k));
+  let oth=Object.keys(E).filter(k=>!placed.has(k));if(oth.length)c=c.concat([{id:'oth',n:'Autres',ic:'📁',virt:1,subs:[{id:'oth0',n:'',items:oth}]}]);return c}
+function hiddenSet(){return new Set(Sg('menuHidden',[]))}
+function isHid(E,k){return hiddenSet().has(E[k].l)&&!['Accueil','Paramètres','Verrouiller','Mot de passe'].includes(E[k].l)}
+function pathOf(c,k){for(let f of c)for(let sb of f.subs)if(sb.items.includes(k))return{f,sb}}
+function row(E,k,c){let e=E[k],p=pathOf(c,k),fav=Sg('menuFav',[]).includes(k),h=isHid(E,k);
+  let r=`<div class="mnr ${h?'mnhd':''}"><button class="mnb" data-k="${esc(k)}" onclick="mnGo(this.dataset.k)"><span class="mni">${eIcon(k)}</span><span class="t">${esc(e.n)}${mQ&&p?`<small>${esc(p.f.n+(p.sb.n?' › '+p.sb.n:''))}</small>`:''}</span></button><button class="mnf" data-k="${esc(k)}" aria-label="Favori" onclick="mnFav(this.dataset.k)">${fav?'★':'☆'}</button></div>`;
+  if(mEdit&&p){let opts=c.filter(f=>!f.virt).flatMap(f=>f.subs.map(sb=>`<option value="${f.id}|${sb.id}" ${f===p.f&&sb===p.sb?'selected':''}>${esc(f.n+(sb.n?' › '+sb.n:''))}</option>`)).join('');
+    r+=`<div class="mned"><button data-k="${esc(k)}" onclick="mnUp(this.dataset.k,-1)" aria-label="Monter">▲</button><button data-k="${esc(k)}" onclick="mnUp(this.dataset.k,1)" aria-label="Descendre">▼</button><select data-k="${esc(k)}" aria-label="Déplacer vers" onchange="mnMove(this.dataset.k,this.value)">${opts}</select><button data-k="${esc(k)}" onclick="mnHide(this.dataset.k)">${h?'Afficher':'Masquer'}</button></div>`}
+  else if(mEdit&&!p){}
+  return r}
+function mainHTML(E){let c=fullTree(E),q=norm(mQ.trim()),h='';
+  if(q){let rs=[];for(let f of c)for(let sb of f.subs)for(let k of sb.items){if(isHid(E,k)&&!mEdit)continue;if(norm(E[k].n).includes(q)||norm(f.n).includes(q)||norm(sb.n).includes(q))rs.push(k)}
+    return rs.length?`<div class="mnrs">${rs.map(k=>row(E,k,c)).join('')}</div>`:'<p class="m">Aucune rubrique ne correspond.</p>'}
+  let last=Sg('menuLast','');if(last&&E[last]&&!mEdit)h+=`<button class="mnres" data-k="${esc(last)}" onclick="mnGo(this.dataset.k)"><span class="mni">${eIcon(last)}</span><span><small style="display:block;color:var(--mut)">Reprendre là où vous étiez</small><b>${esc(eName(E,last))}</b></span></button>`;
+  let fav=Sg('menuFav',[]).filter(k=>E[k]&&(!isHid(E,k)||mEdit));
+  if(fav.length&&!mEdit)h+=`<div class="mnsec">⭐ Favoris</div><div class="mnrs">${fav.map(k=>row(E,k,c)).join('')}</div>`;
+  if(mEdit)h+=`<div class="mntb"><button onclick="mnForm('addF')">＋ Famille</button><button onclick="mnReset()">Rétablir le menu d’origine</button></div>`;
+  else h+='<div class="mnsec">Toutes les rubriques</div>';
+  for(let f of c){let items=f.subs.reduce((n,sb)=>n+sb.items.filter(k=>mEdit||!isHid(E,k)).length,0);if(!items&&!mEdit)continue;let open=mx.f===f.id;
+    let ed=mEdit&&!f.virt?`<div class="mned" style="padding-left:12px"><button data-f="${f.id}" onclick="mnFUp(this.dataset.f,-1)" aria-label="Monter">▲</button><button data-f="${f.id}" onclick="mnFUp(this.dataset.f,1)" aria-label="Descendre">▼</button><button data-f="${f.id}" onclick="mnForm('renF',this.dataset.f)">✎ Renommer</button><button data-f="${f.id}" onclick="mnForm('addS',this.dataset.f)">＋ Sous-rubrique</button><button data-f="${f.id}" onclick="mnDelF(this.dataset.f)">🗑</button></div>`:'';
+    let body=f.subs.map(sb=>{let its=sb.items.filter(k=>mEdit||!isHid(E,k));if(!sb.n)return its.map(k=>row(E,k,c)).join('');
+      let so=mx.s===sb.id,sed=mEdit?`<div class="mned" style="padding-left:12px"><button data-f="${f.id}" data-s="${sb.id}" onclick="mnSUp(this.dataset.f,this.dataset.s,-1)">▲</button><button data-f="${f.id}" data-s="${sb.id}" onclick="mnSUp(this.dataset.f,this.dataset.s,1)">▼</button><button data-f="${f.id}" data-s="${sb.id}" onclick="mnForm('renS',this.dataset.f,this.dataset.s)">✎</button><button data-f="${f.id}" data-s="${sb.id}" onclick="mnDelS(this.dataset.f,this.dataset.s)">🗑</button></div>`:'';
+      return `<div class="mnsub ${so||mEdit?'open':''}"><button class="mnft" data-s="${sb.id}" onclick="mnTog('s',this.dataset.s)"><span class="mni">${sb.ic||'📂'}</span><b>${esc(sb.n)}</b><small>${its.length}</small><i>›</i></button>${sed}<div class="mnfb">${its.map(k=>row(E,k,c)).join('')}</div></div>`}).join('');
+    h+=`<div class="mnfam ${open||mEdit?'open':''}"><button class="mnft" data-f="${f.id}" onclick="mnTog('f',this.dataset.f)" aria-expanded="${open}"><span class="mni">${f.ic||'📁'}</span><b>${esc(f.n)}</b><small>${items}</small><i>›</i></button>${ed}<div class="mnfb">${body}</div></div>`}
+  return h}
+function setTab(){document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.p==='more'))}
+window.menuPage=function(edit){if(locked)return;if(typeof edit==='boolean')mEdit=edit;document.getElementById('dsheet')?.remove();hideCrumb();
+  let E=entries();el('view').innerHTML=`<div class="mnh"><h2>Menu</h2><button onclick="mnEdit()">${mEdit?'✔ Terminer':'✎ Personnaliser'}</button></div><input class="mns" type="search" placeholder="🔍 Rechercher une rubrique…" value="${esc(mQ)}" oninput="mnSearch(this.value)" autocomplete="off" enterkeyhint="search" aria-label="Rechercher une rubrique"><div id="mnmain">${mainHTML(E)}</div>`;
+  window.__menuOn=true;setTab();setLastView(()=>menuPage());el('summary')&&(el('summary').innerHTML='');window.scrollTo(0,0)};
+function rerender(){let E=entries(),m=el('mnmain');if(m)m.innerHTML=mainHTML(E)}
+window.mnSearch=v=>{mQ=v;rerender()};
+window.mnTog=(t,id)=>{if(t==='f'){mx.f=mx.f===id?'':id;mx.s=''}else mx.s=mx.s===id?'':id;rerender();let e=document.querySelector(t==='f'?`.mnfam.open>.mnft[data-f="${id}"]`:'.mnsub.open>.mnft');e&&e.scrollIntoView({block:'nearest'})};
+window.mnEdit=()=>{menuPage(!mEdit)};
+window.mnFav=k=>{let f=Sg('menuFav',[]),i=f.indexOf(k);i<0?f.push(k):f.splice(i,1);SS().menuFav=f;save();rerender()};
+function showCrumb(path){let c=el('crumb');if(!c){c=document.createElement('div');c.id='crumb';el('view').before(c)}c.hidden=false;crumbOn=true;c.innerHTML=`<button onclick="mnBack()">‹ Retour</button><span class="cr">${path.map(esc).join(' › ')}</span>`}
+function hideCrumb(){let c=el('crumb');if(c)c.hidden=true;crumbOn=false;window.__menuOn=false}
+window.mnBack=()=>{menuPage()};
+window.mnGo=k=>{let E=entries(),e=E[k];if(!e)return;let c=fullTree(E),p=pathOf(c,k);
+  let S=SS();S.menuLast=k;let r=(S.menuRecent||[]).filter(x=>x!==k);r.unshift(k);S.menuRecent=r.slice(0,6);save();
+  launching=true;window.__menuOn=false;hideCrumb();
+  try{e.b.click()}finally{setTimeout(()=>launching=false,600)}
+  if(!locked&&k!=='Verrouiller'){showCrumb(['Menu',...(p?[p.f.n,...(p.sb.n?[p.sb.n]:[])]:[]),e.n]);document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('on',b.dataset.p==='more'))}
+  window.scrollTo(0,0)};
+/* personnalisation */
+function mut(fn){let c=cfg();fn(c);saveCfg(c);rerender()}
+const fOf=(c,id)=>c.find(f=>f.id===id),sOf=(f,id)=>f&&f.subs.find(s=>s.id===id);
+function swap(a,i,d){let j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]]}
+window.mnFUp=(f,d)=>mut(c=>swap(c,c.findIndex(x=>x.id===f),d));
+window.mnSUp=(f,sId,d)=>mut(c=>{let F=fOf(c,f);swap(F.subs,F.subs.findIndex(x=>x.id===sId),d)});
+window.mnUp=(k,d)=>mut(c=>{let p=pathOf(c,k);if(p)swap(p.sb.items,p.sb.items.indexOf(k),d)});
+window.mnMove=(k,v)=>{let [fi,si]=v.split('|');mut(c=>{let p=pathOf(c,k);if(p)p.sb.items=p.sb.items.filter(x=>x!==k);let F=fOf(c,fi),S2=sOf(F,si);if(S2)S2.items.push(k);mx.f=fi})};
+window.mnHide=k=>{let E=entries(),l=E[k].l,h=Sg('menuHidden',[]),i=h.indexOf(l);i<0?h.push(l):h.splice(i,1);SS().menuHidden=h;save();rerender();try{applySettings()}catch(e){}};
+window.mnDelF=f=>{if(!confirm('Supprimer cette famille ? Ses rubriques iront dans « Autres ».'))return;mut(c=>{c.splice(c.findIndex(x=>x.id===f),1)})};
+window.mnDelS=(f,sId)=>{if(!confirm('Supprimer cette sous-rubrique ? Ses rubriques iront dans « Autres ».'))return;mut(c=>{let F=fOf(c,f);F.subs.splice(F.subs.findIndex(x=>x.id===sId),1)})};
+window.mnReset=()=>{if(!confirm('Rétablir l’organisation d’origine du menu ?'))return;delete SS().menuCfg;save();rerender()};
+window.mnForm=(kind,f,sId)=>{let c=cfg(),F=fOf(c,f),S2=sOf(F,sId),ti={addF:'Nouvelle famille',renF:'Renommer la famille',addS:'Nouvelle sous-rubrique',renS:'Renommer la sous-rubrique'}[kind],nm=kind==='renF'?F.n:kind==='renS'?S2.n:'',ic=kind==='renF'?F.ic:kind==='renS'?S2.ic:'';
+  dsheet(ti,`<label>Nom<input id="mn_n" value="${esc(nm||'')}" maxlength="40" autocomplete="off"></label><label>Icône <small>(un emoji)</small><input id="mn_i" value="${esc(ic||'')}" maxlength="4" autocomplete="off"></label><button class="go" onclick="mnFormOk('${kind}','${f||''}','${sId||''}')">Enregistrer</button>`)};
+window.mnFormOk=(kind,f,sId)=>{let n=el('mn_n').value.trim(),i=el('mn_i').value.trim();if(!n)return alert('Donnez un nom.');
+  mut(c=>{let id='u'+Math.random().toString(36).slice(2,7);if(kind==='addF')c.push({id,n,ic:i||'📁',subs:[{id:id+'0',n:'',items:[]}]});else if(kind==='renF'){let F=fOf(c,f);F.n=n;if(i)F.ic=i}else if(kind==='addS'){let F=fOf(c,f);F.subs.push({id,n,ic:i||'📂',items:[]});mx.f=f}else{let S2=sOf(fOf(c,f),sId);S2.n=n;if(i)S2.ic=i}});
+  let d=document.getElementById('dsheet');if(d)d.remove()};
+/* branchements */
+window.toggleNav=function(){if(locked)return;if(window.__menuOn){window.__menuOn=false;goHome();return}menuPage()};
+window.closeNav=function(){let n=el('topNav');if(n)n.hidden=true;let m=el('menuToggle');if(m)m.textContent='☰'};
+{let rv=window.refreshView;window.refreshView=function(){let was=launching;launching=true;try{return rv.apply(this,arguments)}finally{launching=was}}}
+{let sh=window.show;window.show=function(){if(!launching)hideCrumb();return sh.apply(this,arguments)}}
+document.addEventListener('click',e=>{let b=e.target.closest&&e.target.closest('#tabbar button');if(b&&b.dataset.p!=='more'&&!b.classList.contains('fab')){hideCrumb()}},true);
+if(typeof SEC==='object'&&SEC.menu){let m=SEC.menu;SEC.menu=function(){return `<div class="card"><b>Organisation du menu</b><p><small>Familles, sous-rubriques, déplacement, ordre, favoris : tout se règle directement dans la page Menu.</small></p><button class="go" onclick="menuPage(true)">Organiser le menu…</button></div>`+m.apply(this,arguments)}}
+
+/* ============ 3. SAISIE RAPIDE EN LISTE ============ */
+{let q=window.quickAdd;window.quickAdd=function(kind){q.apply(this,arguments);let o=document.getElementById('qsheet');if(!o)return;let t=o.querySelector('.qtabs');if(!t)return;let ks=[...t.querySelectorAll('button')].map(b=>b.textContent.trim()),cur=s.lastKind;
+  let d=document.createElement('div');d.className='qsel';d.innerHTML=`<label>Type d’opération<select aria-label="Type d’opération" onchange="quickAdd(this.value)">${ks.map(k=>`<option ${k===cur?'selected':''}>${esc(k)}</option>`).join('')}</select></label>`;t.replaceWith(d)}}
+
+/* ============ 4. CLAVIER (iPhone) : la feuille reste au-dessus ============ */
+{let vv=window.visualViewport,R=document.documentElement,upd=()=>{if(!vv)return;let kb=Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop));R.style.setProperty('--kb',kb+'px');R.style.setProperty('--vvh',Math.round(vv.height)+'px')};
+  if(vv){vv.addEventListener('resize',upd);vv.addEventListener('scroll',upd);upd()}
+  document.addEventListener('focusin',e=>{let t=e.target;if(!t.matches||!t.matches('input,select,textarea'))return;if(!t.closest('#qsheet,#dsheet,#apass'))return;setTimeout(()=>{try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){}},320)})}
+window.quickHomeButton=function(){};
 })();
 </script>
 
