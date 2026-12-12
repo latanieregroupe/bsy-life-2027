@@ -1758,7 +1758,10 @@ window.__v90={model,pdfB,zipB,jsonDoc};
 {let B={'Loyer et charges':155000,'Patrimoine':213000,'Eau et électricité':45000,'Employés de maison':80000,'Ménage et entretien maison':5000,'Internet et téléphone':100000,'Courses alimentaires':200000,'Aide à la famille':100000,'Argent de poche enfants':30000,'Nourriture des oiseaux':10000,'Assurance vie':200000,'Tontine':150000,'Tontine Tabaski':50000,'Épargne':0,'Carburant':80000,'Sport':100000,'Santé':30000,'Cadeaux':5000,'Dons et aumônes':5000,'Loisirs':10000};
  window.v10Budget=function(){if(!s||!s.accounts)return;initMoney();if(s.v10bud)return;s.v10bud=1;s.budgets=s.budgets||{};for(let c of Object.keys(B))if(!s.categories['Dépense'].includes(c))s.categories['Dépense'].push(c);for(let i=0;i<13;i++){let m=mAdd('2026-12',i);s.budgets[m]=s.budgets[m]||{};for(let [c,v] of Object.entries(B))s.budgets[m][c]=v}save()};
  window.__v10B=B;
- let h0=window.homeRender;window.homeRender=function(){try{v10Budget()}catch(e){}return h0.apply(this,arguments)}}
+ window.v10Fix=function(){if(!s||!s.accounts||s.v10fix)return;initMoney();s.v10fix=1;s.budgets=s.budgets||{};s.budgetsBak=JSON.parse(JSON.stringify(s.budgets));
+  for(let i=0;i<13;i++){let m=mAdd('2026-12',i);s.budgets[m]=Object.assign({},B)}
+  let mv={'Logement':'Loyer et charges','Alimentation':'Courses alimentaires'};s.money.forEach(x=>{if(x.type==='Dépense'&&mv[x.category]){let k=mOf(x);if(k>='2026-12'&&k<='2027-12')x.category=mv[x.category]}});save()};
+ let h0=window.homeRender;window.homeRender=function(){try{v10Budget();v10Fix()}catch(e){}return h0.apply(this,arguments)}}
 })();
 </script>
 
