@@ -1761,7 +1761,28 @@ window.__v90={model,pdfB,zipB,jsonDoc};
  window.v10Fix=function(){if(!s||!s.accounts||s.v10fix)return;initMoney();s.v10fix=1;s.budgets=s.budgets||{};s.budgetsBak=JSON.parse(JSON.stringify(s.budgets));
   for(let i=0;i<13;i++){let m=mAdd('2026-12',i);s.budgets[m]=Object.assign({},B)}
   let mv={'Logement':'Loyer et charges','Alimentation':'Courses alimentaires'};s.money.forEach(x=>{if(x.type==='Dépense'&&mv[x.category]){let k=mOf(x);if(k>='2026-12'&&k<='2027-12')x.category=mv[x.category]}});save()};
- let h0=window.homeRender;window.homeRender=function(){try{v10Budget();v10Fix()}catch(e){}return h0.apply(this,arguments)}}
+ window.v10Dup=function(){if(!s||!s.accounts||s.v10dup)return;initMoney();s.v10dup=1;s.budgets=s.budgets||{};s.catBak={cat:JSON.parse(JSON.stringify(s.categories)),bud:JSON.parse(JSON.stringify(s.budgets))};
+  const G=[['Loyer et charges','Logement','Charges annexes aux logements'],['Courses alimentaires','Alimentation'],['Transport','Transport en commun'],['Aide à la famille','Famille'],['Éducation','Scolarité et inscriptions']];
+  let D=s.categories['Dépense'],cnt=c=>s.money.filter(x=>x.type==='Dépense'&&x.category===c).length,map={};
+  for(let g of G){let ex=g.filter(c=>D.includes(c));if(ex.length<2)continue;let keep=ex.slice().sort((p,q)=>cnt(q)-cnt(p)||g.indexOf(p)-g.indexOf(q))[0];for(let c of ex)if(c!==keep)map[c]=keep}
+  const rm=new Set(Object.keys(map));
+  s.money.forEach(x=>{if(map[x.category]&&x.type==='Dépense')x.category=map[x.category]});
+  for(let k of Object.keys(s)){if(k==='categories'||k==='catBak'||k==='budgets'||k==='budgetsBak'||k==='money')continue;(function w(o,d){if(!o||typeof o!=='object'||d>6)return;if(Array.isArray(o)){o.forEach(e=>w(e,d+1));return}if(typeof o.category==='string'&&map[o.category])o.category=map[o.category];for(let kk in o)w(o[kk],d+1)})(s[k],0)}
+  for(let m of Object.keys(s.budgets)){let b=s.budgets[m];if(!b)continue;for(let [from,to] of Object.entries(map)){if(b[from]!==undefined){b[to]=N(b[to])+N(b[from]);delete b[from]}}}
+  s.categories['Dépense']=D.filter(c=>!rm.has(c));s.dupMap=map;save()};
+window.v10Lean=function(){if(!s||!s.accounts||s.v10lean)return;initMoney();s.v10lean=1;s.budgets=s.budgets||{};s.catBak2={cat:JSON.parse(JSON.stringify(s.categories)),bud:JSON.parse(JSON.stringify(s.budgets))};
+  const KEEP=['Loyer et charges','Eau et électricité','Internet et téléphone','Employés de maison','Ménage et entretien maison','Courses alimentaires','Aide à la famille','Argent de poche enfants','Éducation','Transport','Santé','Habillement','Sport','Loisirs','Dons et aumônes','Patrimoine','Placements','Assurance vie','Assurances','Tontine','Tontine Tabaski','Épargne','Dettes','Impôts','Frais bancaires','Nourriture des oiseaux','Autres'];
+  const MAP={'Logement':'Loyer et charges','Charges annexes aux logements':'Loyer et charges','Électroménager et mobilier':'Ménage et entretien maison','Alimentation':'Courses alimentaires','Restauration':'Courses alimentaires','Famille':'Aide à la famille','Cérémonies et événements':'Aide à la famille','Déjeuner des enfants':'Argent de poche enfants','Goûter et cantine':'Argent de poche enfants','Scolarité et inscriptions':'Éducation','Fournitures scolaires':'Éducation','Transport scolaire':'Éducation','Formation':'Éducation','Transport en commun':'Transport','Entretien véhicule':'Transport','Carburant':'Transport','Pharmacie':'Santé','Consultations médicales':'Santé','Beauté et soins':'Habillement','Voyages':'Loisirs','Abonnements':'Internet et téléphone','Cadeaux':'Dons et aumônes','Cotisations':'Assurance vie'};
+  let D=s.categories['Dépense'];for(let k of KEEP)if(!D.includes(k))D.push(k);
+  s.money.forEach(x=>{if(x.type==='Dépense'&&MAP[x.category])x.category=MAP[x.category]});
+  for(let k of Object.keys(s)){if(['categories','catBak','catBak2','budgets','budgetsBak','money'].includes(k))continue;(function w(o,d){if(!o||typeof o!=='object'||d>6)return;if(Array.isArray(o)){o.forEach(e=>w(e,d+1));return}if(typeof o.category==='string'&&MAP[o.category])o.category=MAP[o.category];for(let kk in o)w(o[kk],d+1)})(s[k],0)}
+  for(let m of Object.keys(s.budgets)){let b=s.budgets[m];if(!b)continue;for(let [f,to] of Object.entries(MAP)){if(b[f]!==undefined){b[to]=N(b[to])+N(b[f]);delete b[f]}}}
+  const used=new Set(s.money.filter(x=>x.type==='Dépense').map(x=>x.category)),bud=new Set(Object.values(s.budgets).flatMap(b=>Object.entries(b||{}).filter(([,v])=>N(v)>0).map(([c])=>c)));
+  const KNOWN=['Logement','Alimentation','Transport','Santé','Éducation','Famille','Sport','Loisirs','Patrimoine','Cotisations','Dettes','Impôts','Loyer et charges','Eau et électricité','Internet et téléphone','Courses alimentaires','Restauration','Déjeuner des enfants','Goûter et cantine','Scolarité et inscriptions','Fournitures scolaires','Transport scolaire','Carburant','Entretien véhicule','Transport en commun','Pharmacie','Consultations médicales','Assurances','Habillement','Beauté et soins','Ménage et entretien maison','Électroménager et mobilier','Aide à la famille','Cérémonies et événements','Dons et aumônes','Cadeaux','Épargne','Frais bancaires','Voyages','Abonnements','Autres','Formation','Employés de maison','Charges annexes aux logements','Placements','Argent de poche enfants','Nourriture des oiseaux','Assurance vie','Tontine','Tontine Tabaski'];
+  s.categories['Dépense']=D.filter(c=>KEEP.includes(c)||!KNOWN.includes(c)||used.has(c)||bud.has(c));
+  for(let m of Object.keys(s.budgets)){let b=s.budgets[m];if(!b)continue;for(let c of Object.keys(b))if(!s.categories['Dépense'].includes(c)){s.categories['Dépense'].push(c)}}
+  save()};
+ let h0=window.homeRender;window.homeRender=function(){try{v10Budget();v10Fix();v10Dup();v10Lean()}catch(e){}return h0.apply(this,arguments)}}
 })();
 </script>
 
